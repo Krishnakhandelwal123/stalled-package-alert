@@ -3139,3 +3139,103 @@ Execution report:
 ### Correction rationale
 
 The prior reflection said “I corrected those branches,” which could imply that the user independently designed the correction. The approved wording records the sequence accurately: the branches were identified in design review, the user reviewed the gaps, and requested AI to correct them. No other reflection content was changed.
+
+
+## Final Submission Readiness Audit — 19 December 2026
+
+### Requirement source and user request
+
+The attached three-page `Intern_2027_Assignment_Brief.pdf` calls for six short deliverables: a one-page PR/FAQ; a 1–2 page Mob Elaboration with the AI draft and edits; a 2–3 page design document with two alternatives, trade-offs, a diagram and risks; one working-code bolt and Plan–Execute log; a one-page fictional Mock COE; and a half-page reflection. Its scoring emphasizes customer clarity, genuine trade-offs, visible human judgment, and concise evidence-based writing. Its responsible-AI guidance forbids credentials/personal data in prompts, requires fact checking, and says the submitter owns the work.
+
+Separately, the user requested a project-wide readiness audit against that brief, including README and file consistency, and corrections for actual conflicts. The brief’s requirements were treated as submission criteria; they were not treated as new human approvals. No commit or push was requested or performed.
+
+### Audit corrections and rationale
+
+- `README.md`: now describes the implemented synthetic eligibility evaluator, exclusions, and the absence of live data and notification delivery. This removes wording that could imply a customer alert is sent.
+- `docs/1-prfaq.md`: clarified the population and six-month period for Ofcom’s 68% result. Ofcom and IMRG figures were checked against their published sources; Amazon’s public late-delivery guidance remains distinct from the proposed no-scan rule. Sources: [Ofcom 2025 report](https://www.ofcom.org.uk/siteassets/resources/documents/postal-services/monitoring-reports/2024-25/measuring-user-experience-of-parcel-delivery-to-residential-addresses-2025.pdf) and [IMRG/NShift report](https://www.imrg.org/wp-content/uploads/IMRG-nShift-Consumer-Home-Delivery-Report.pdf).
+- `docs/2-mob-elaboration.md`: status now reflects the recorded approval. Acceptance criteria now specify non-boolean finite positive numeric thresholds, non-empty/non-whitespace package IDs, future prior-alert time rejection, and that `NO_VALID_SCAN` follows higher-priority package exclusions. These clarify previously accepted implementation behavior and resolve an ambiguity between the no-event criterion and exclusion precedence.
+- `docs/3-design.md`: aligned its contract and decision precedence with the Mob Elaboration and evaluator, including non-boolean threshold types, package-scoped prior-alert validation, and delivered/late precedence over no-scan.
+- `docs/4-bolt-log.md`: appended the later accepted original-plan whitespace exception and final Deliverable 4 commit hash, clarifying that its earlier “no commit” entry records an intermediate state and was superseded.
+
+The original AI drafts, Python source and tests were not modified. Historical notes were preserved and this audit entry appended. The existing `.pytest_cache` is an ignored generated test artifact; it is not tracked or staged.
+
+### Validation actually performed
+
+- Visually read all three pages of the attached PDF after rendering them with Poppler `pdftoppm`.
+- Compared the tracked file inventory, README, six final deliverables, original drafts, source, tests and interaction notes for scope consistency. The final PR/FAQ contains three customer and three internal FAQs; the Mob Elaboration contains four stories, ten acceptance criteria, six risks and four work units; the design retains both architectures and its quantitative trade-offs; the COE remains explicitly fictional; the reflection remains first person and within its requested word range.
+- Verified published source support: Ofcom reports 68% of respondents had an issue with any delivery operator in the prior six months; IMRG/NShift reports 88.3% wanted delivery-progress information and 83.8% valued advance warning; Amazon’s public help advises waiting 48 hours after the estimated delivery date. These do not substantiate an Amazon missing-scan notification trigger.
+- Protected hashes match prior recorded values for all six original AI drafts, `pr-faq-draft.md`, `src/stalled_package.py` and `tests/test_stalled_package.py`. `docs/5-coe.md` and `docs/6-reflection.md` also retain their prior hashes.
+- Word counts (references excluded where present): PR/FAQ 449; Mob Elaboration 805; design 1,166; bolt log 942; reflection 240. The prior COE validation record reports 444 words; its counting convention was not repeated in this audit.
+- Python 3.12.3 is available, but `python -m pytest --version` and `python -m pytest -v` could not run because pytest is not installed (`No module named pytest`). No test cases ran in this audit. The previously recorded user confirmation of 40 passing tests remains historical evidence; it was not independently rerun here.
+- `git diff --check` passed with only LF-to-CRLF conversion warnings. No files are staged. Sensitive-pattern review found no credentials, private keys, or customer/order data. One old interaction-log entry contains the generic public tool co-author address `cursoragent@cursor.com`; it is not a user/customer contact or credential and was preserved as historical log content.
+
+### Review boundary and remaining items
+
+Prior manual layout confirmations for Deliverables 1–3, 5 and 6 are recorded in the project history. Since this audit made wording changes to Deliverables 1–3, their current page layouts were not re-rendered or manually reconfirmed in this audit. The audit’s text corrections also await the user’s review; no new human approval is claimed. Deliverable 4’s current suite could not be rerun without pytest.
+
+
+## Final Submission-Readiness Audit — 19 December 2026, 17:26 UTC
+
+### Complete prompt (verbatim)
+
+Perform a final submission-readiness audit of the Proactive Stalled-Package Alert repository.
+
+Verify:
+
+- All six assignment deliverables exist and meet their content requirements.
+- Original AI drafts are preserved.
+- Human-reviewed changes and reasons are documented.
+- Customer problem, requirements, design, implementation and COE remain consistent.
+- AI prompts and responses are recorded in `notes.md`.
+- Fictional scenarios, secondary research and production limitations are correctly labeled.
+- README provides clear project navigation and reproducible testing instructions.
+- No credentials, personal data, confidential corporate information or generated caches are included in the intended submission.
+
+Run the complete pytest suite if the environment supports it. Report actual results or NOT VERIFIED; do not install dependencies without approval.
+
+Inspect Git status and commit history.
+
+Return an audit table with PASS, FAIL or NOT VERIFIED for each requirement, followed by any remaining issues ranked by priority.
+
+Append the complete audit prompt and response to `notes.md`.
+
+Do not modify approved deliverables, implement additional features, commit or push. Stop for human review.
+
+### Complete AI response
+
+The attached assignment brief was treated as the submission rubric, separately from the user's audit instructions. The audit checked all tracked deliverables, README, implementation, tests, AI drafts, and interaction history. The Mob Elaboration criterion now refers to the configured threshold, since the evaluator accepts overrides, and states 48 hours as its default. README now records the observed Python/pytest versions and both `py` and `python` command forms instead of claiming compatibility with unspecified later Python versions. No code, tests, or original drafts were edited.
+
+| Requirement | Status | Evidence and notes |
+|---|---|---|
+| Six deliverables exist and cover their required content | PASS | PR/FAQ, Mob Elaboration, design, code/bolt log, fictional COE, and reflection are present. PR/FAQ has three customer and three internal FAQs; Mob Elaboration has four stories, ten acceptance criteria, six risks, and four units of work; design compares polling and delayed event checks with quantitative trade-offs; COE has a fictional timeline, five whys, and corrective actions; reflection is first person. |
+| Original AI drafts preserved | PASS | All six original AI drafts and the original PR/FAQ draft retain their previously recorded SHA-256 hashes. Source and tests are also unchanged. |
+| Human-reviewed changes and reasons documented | PASS | `notes.md` records prior reviews and rationales. This audit records the two requested refinements and their reasons. No additional human approval is inferred. |
+| Customer problem, requirements, design, implementation, and COE consistent | PASS | The prototype only evaluates synthetic events and returns eligibility/reasons. Feed-health gates, scheduling, durable claims, and notifications remain future conceptual safeguards. The COE is explicitly fictional and is not attributed to the prototype or Amazon. |
+| AI prompts and responses recorded | PASS | Existing deliverable interactions are in `notes.md`; this complete audit prompt and response are appended here. |
+| Fiction, research, and production limits labeled correctly | PASS | The COE is labeled fictional; PR/FAQ research is attributed to published UK studies and separated from Amazon metrics or assignment interviews. Ofcom supports the 68% finding for issues across delivery operators; IMRG/NShift reports 88.3% interest in delivery-progress information and 83.8% interest in advance warnings. Amazon's public help discusses waiting 48 hours after the estimated delivery date, not a missing-scan trigger. [Ofcom report](https://www.ofcom.org.uk/siteassets/resources/documents/postal-services/monitoring-reports/2024-25/measuring-user-experience-of-parcel-delivery-to-residential-addresses-2025.pdf), [IMRG/NShift report](https://www.imrg.org/wp-content/uploads/IMRG-nShift-Consumer-Home-Delivery-Report.pdf), [Amazon late-delivery guidance](https://digprjsurvey.amazon.com/csad/help/node/GL669SSDXFCJ2ZA6). |
+| README project navigation and reproducible testing instructions | PASS | README links final docs, source, tests, drafts, original PR/FAQ, and notes. It records Python 3.12.3/pytest 9.2.0 and gives `py` and `python` install/version/test command alternatives. No dependency was installed during this audit. |
+| Complete pytest suite | PASS | `py -m pytest -v`: 40 passed, 0 failed in 0.65s. `python -m pytest -v`: 40 passed, 0 failed in 0.36s. Both used Python 3.12.3 and pytest 9.2.0. |
+| Credentials, personal/customer data, confidential corporate information | PASS | The scan found no credentials, private keys, customer/order data, or confidential Amazon internal information. The historical notes contain the generic public tool co-author address `cursoragent@cursor.com`; it is a service mailbox, not a user/customer contact. |
+| Generated caches in intended submission | PASS | Test execution created `.pytest_cache` and Python `__pycache__` directories. Those generated cache directories were removed; none are tracked or staged. |
+| Git status and commit history inspected | PASS | Deliverable commits 1-6 are present through HEAD `94fd70269da7804b8a3f9ffcc8b04d736da1772c`. No files are staged. The accepted, uncommitted working-tree edits are `README.md`, `docs/1-prfaq.md`, `docs/2-mob-elaboration.md`, `docs/3-design.md`, `docs/4-bolt-log.md`, and `notes.md`. No commit or push was made. |
+| Current rendered page layout after latest text edits | NOT VERIFIED | Earlier manual layout confirmations are recorded, but no fresh rendering was performed after the latest Mob Elaboration threshold clarification. |
+
+**Remaining issues, by priority**
+
+1. **Medium - page layout:** Manually confirm the latest Mob Elaboration still fits the required 1-2 pages after the threshold clarification.
+2. **Low - working tree:** Six accepted edits remain unstaged and uncommitted as requested; inspect them before any later submission or commit.
+
+Validation: `git diff --check` passed with only LF-to-CRLF conversion warnings. Original AI drafts, source, and test hashes match their recorded values. No dependencies were installed. Generated caches were removed after testing.
+
+
+## Final Submission Readiness - Manual Layout Confirmation
+
+Date: 19 December 2026
+
+### Human confirmation
+
+The user manually confirmed that the updated documents satisfy their required page limits. This is the user's confirmation; no new rendering or page-count measurement is claimed by the assistant in this finalization step.
+
+### Finalization request
+
+The user requested preservation of all original AI drafts, source code, and tests; final Git validation; staging only `README.md`, `docs/1-prfaq.md`, `docs/2-mob-elaboration.md`, `docs/3-design.md`, `docs/4-bolt-log.md`, and `notes.md`; a commit with `docs: finalize submission readiness and repository documentation`; no push; and no other file modifications.

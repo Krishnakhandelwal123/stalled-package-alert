@@ -6,7 +6,7 @@
 
 **SEATTLE, 17 December 2026** — Online shoppers whose package tracking has stopped updating cannot tell whether the package is delayed or lost, and they now receive a Proactive Stalled-Package Alert.
 
-Ofcom (2025) found that 68% of respondents had experienced a delivery-related issue. IMRG (2023) found that 88.3% wanted information about delivery progress, and 83.8% considered advance warning of delivery problems or delays important. These are published UK consumer findings, not Amazon statistics or interviews for this assignment.
+Ofcom’s 2025 survey found that 68% of respondents reported an issue with any delivery operator in the previous six months. IMRG (2023) found that 88.3% wanted information about delivery progress, and 83.8% considered advance warning of delivery problems or delays important. These are published UK consumer findings, not Amazon statistics or interviews for this assignment.
 
 The envisioned alert uses at least 48 hours without a new tracking scan as an initial configurable threshold for packages not already marked late. It balances earlier notification against unnecessary alerts and has not been validated through customer research. A missing scan means tracking has not updated, not that the package has physically stopped moving or is lost. A revised delivery estimate appears only when a reliable existing source supplies one.
 

@@ -54,4 +54,8 @@ The evaluator makes a deterministic decision only. It has no durable prior-alert
 
 ## Finalization validation outcome
 
-The human-reported 40-test result is recorded above and was not rerun by the assistant. Working-tree `git diff --check` passed with only the known LF-to-CRLF warning. After staging the five requested paths, staged whitespace checks passed for `notes.md`, `src/stalled_package.py`, `tests/test_stalled_package.py`, and `docs/4-bolt-log.md`. The preserved original plan fails `git diff --cached --check` only because of a new blank line at EOF (line 115). The plan was not changed. The staged list is exactly the five requested files. Because the full staged check did not pass and the plan must remain preserved, no commit was created.
+The human-reported 40-test result is recorded above and was not rerun by the assistant. Working-tree `git diff --check` passed with only the known LF-to-CRLF warning. After staging the five requested paths, staged whitespace checks passed for `notes.md`, `src/stalled_package.py`, `tests/test_stalled_package.py`, and `docs/4-bolt-log.md`. The preserved original plan fails `git diff --cached --check` only because of its existing extra blank line at EOF (line 115). The plan was not changed. The staged list is exactly the five requested files. Because the full staged check did not pass and the plan must remain preserved, no commit was created.
+
+## Later finalization
+
+The user then explicitly accepted the plan’s original EOF blank line as a documented formatting exception, confirmed its hash remained unchanged, and requested the same five-file commit. The exception was preserved and recorded in `notes.md`. The final commit was created as `89dbaae66435f05215576138febb08221d056648` (`feat: implement and validate stalled-package eligibility evaluator`). The earlier “no commit was created” statement above records the validation state at that point and was superseded by this later finalization.

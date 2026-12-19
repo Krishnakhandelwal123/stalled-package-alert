@@ -1,6 +1,6 @@
 # Proactive Stalled-Package Alert — Design Document
 
-**Status:** Revised AI proposal using the user’s reviewed decisions. Conceptual architecture only; no production implementation is claimed.
+**Status:** Final human-reviewed design using the user’s reviewed decisions. Architecture remains conceptual; no production implementation is claimed.
 
 ## 1. Problem statement
 
@@ -18,9 +18,9 @@ When tracking stops updating, shoppers cannot tell whether a package is delayed 
 
 ## 3. Requirements and function contract
 
-Inputs: package ID; event timestamps; timezone-aware evaluation time; finite positive threshold (default 48 hours); boolean delivered/already-late flags; optional prior-alert package ID and episode time. Validate in order: evaluation time, threshold, package state, prior-alert state, then event timestamps. Normalize valid times to UTC. Reject malformed, future, or timezone-naive timestamps; never mutate inputs.
+Inputs: nonblank package ID; event timestamps; aware evaluation time; finite positive non-bool integer/float threshold (48 hours by default); boolean state flags; optional package-scoped prior-alert state with an aware time no later than evaluation. Validate in the approved order: evaluation, threshold, package, prior alert, events. Normalize to UTC; reject malformed, naive, or future times; do not mutate inputs.
 
-Find maximum scan in one pass, O(n), without sorting or event IDs. No events yields `NO_VALID_SCAN`; below threshold, `BELOW_THRESHOLD`; at/above, possibly `ELIGIBLE`. Delivered/late return `DELIVERED`/`ALREADY_LATE`. Equal latest-scan and prior-alert times mean the same episode (`ALREADY_ALERTED`); newer scan starts another episode. A later prior-alert time returns `INCONSISTENT_ALERT_STATE`. Identical inputs yield identical outputs. Alert state is caller-supplied; the function has no hidden state or external dependencies.
+Find the maximum scan in one O(n) pass, without sorting or event IDs. After validation, reason precedence is delivered → late → no scan → inconsistent alert state → already alerted → below threshold → eligible; `NO_VALID_SCAN` applies only without a higher-precedence exclusion. Equal UTC episode times suppress (`ALREADY_ALERTED`); a newer scan starts an episode; a prior-alert time later than the latest scan is inconsistent. Identical inputs yield identical outputs; state is caller-supplied, with no hidden state or external services.
 
 Reason codes: `NO_VALID_SCAN`, `INVALID_EVALUATION_TIME`, `INVALID_THRESHOLD`, `INVALID_PACKAGE_STATE`, `INVALID_ALERT_STATE`, `INVALID_SCAN_TIMESTAMP`, `INCONSISTENT_ALERT_STATE`, `DELIVERED`, `ALREADY_LATE`, `ALREADY_ALERTED`, `BELOW_THRESHOLD`, `ELIGIBLE`.
 

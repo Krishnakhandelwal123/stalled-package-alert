@@ -1,6 +1,6 @@
 # Proactive Stalled-Package Alert — Mob Elaboration
 
-**Status:** Final human-reviewed refinement for approval; requirements remain proposed. The prototype evaluates synthetic events and returns eligibility only; it does not send notifications.
+**Status:** Final human-reviewed document; requirements remain proposed. The prototype evaluates synthetic events and returns eligibility only; it does not send notifications.
 
 ## User stories
 
@@ -14,11 +14,11 @@
 Inputs: package ID, events, evaluation time, threshold (default 48 hours), status flags, optional prior-alert package ID and episode timestamp. No notification is sent.
 
 1. **Validation order:** Validate, in order, evaluation time, threshold, package state, prior-alert state, then event timestamps. Return the first validation reason before eligibility checks.
-2. **Evaluation time/threshold:** Evaluation time must be timezone-aware (`INVALID_EVALUATION_TIME`). Threshold must be finite and positive (`INVALID_THRESHOLD`).
-3. **Package/prior-alert state:** Flags must be booleans (`INVALID_PACKAGE_STATE`). Prior-alert state must match this package and have a timezone-aware timestamp (`INVALID_ALERT_STATE`).
+2. **Evaluation time/threshold:** Evaluation time must be timezone-aware (`INVALID_EVALUATION_TIME`). Threshold must be a finite positive integer or float, excluding booleans (`INVALID_THRESHOLD`).
+3. **Package/prior-alert state:** Package ID must not be empty or whitespace-only; flags must be booleans (`INVALID_PACKAGE_STATE`). Prior-alert state must match this package and have a timezone-aware timestamp no later than evaluation time (`INVALID_ALERT_STATE`).
 4. **Event times:** Reject malformed, future-dated, or naive event times with `INVALID_SCAN_TIMESTAMP`; do not ignore them. Normalize scan and prior-alert times to UTC, so equivalent offsets yield the same result.
-5. **No events:** With no events, return ineligible `NO_VALID_SCAN`; no elapsed gap can be established.
-6. **Threshold boundary:** Count elapsed UTC hours, including weekends/holidays. Under threshold returns `BELOW_THRESHOLD`; at least 48 hours is eligible absent exclusions. A scan at evaluation time has age zero and is `BELOW_THRESHOLD` for any positive threshold.
+5. **No events:** With no events and no higher-precedence package exclusion, return ineligible `NO_VALID_SCAN`; no elapsed gap can be established.
+6. **Threshold boundary:** Count elapsed UTC hours, including weekends/holidays. Under the configured threshold returns `BELOW_THRESHOLD`; meeting or exceeding it is eligible absent exclusions. The default threshold is 48 hours. A scan at evaluation time has age zero and is `BELOW_THRESHOLD` for any positive threshold.
 7. **Order/duplicates:** Find the latest scan by single-pass maximum regardless of order; duplicate timestamps do not change the result. No IDs or sorting.
 8. **Package exclusions:** After validation, delivered returns `DELIVERED`; otherwise already-late returns `ALREADY_LATE`.
 9. **Episode suppression:** Equal normalized latest and last-alerted timestamps return `ALREADY_ALERTED`. A newer scan starts an episode that may qualify after threshold. If prior-alert time is newer than latest scan, return `INCONSISTENT_ALERT_STATE`. Use supplied state only; no hidden state.
