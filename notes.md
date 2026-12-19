@@ -2640,3 +2640,307 @@ No Git validation was disabled, source/tests were not modified, nothing was push
 ### Decision
 
 The user explicitly accepted the extra blank line at EOF (line 115) in `ai-drafts/4-bolt-plan-first-draft.md` as a formatting exception to preserve the original AI-generated evidence. The file is left byte-for-byte unchanged; SHA-256 recorded before finalization is `4045EC7CD7956ECF6795C3D4B3CE54A88E684183DB324333175FA38BB5D0135D`.
+
+## Deliverable 5 – Mock COE – AI First Draft
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Create the first AI draft of Deliverable 5: Mock Correction of Errors (COE).
+
+
+
+Read the approved design and bolt documentation.
+
+## Fictional incident
+
+Assume a future production version of Proactive Stalled-Package Alert sends incorrect alerts to approximately 3,000 customers because a delayed tracking feed makes packages appear to have no recent scans.
+
+
+
+This is entirely fictional. It did not occur at Amazon or in our synthetic prototype.
+
+## Required sections
+
+1. **Summary:** What happened and why.
+2. **Customer impact:** False alerts, confusion and potential unnecessary support contacts. Do not invent measured support volumes.
+3. **Timeline:** Consistent UTC timestamps for feed disruption, false alerts, detection, mitigation and recovery.
+4. **Five Whys:** Trace the failure to missing feed-health gating and insufficient production-readiness validation.
+5. **Corrective actions:** Specific preventive measures with responsible role, due date and measurable completion criteria.
+6. **Lessons learned:** What should change before production deployment.
+
+Include illustrative mean time to detect and time to mitigate, calculated from the fictional timeline, with clear definitions.
+
+
+
+Keep the analysis blameless. Focus on system and process failures, not individuals.
+
+
+
+Distinguish the conceptual production incident from the implemented Python prototype. Do not claim that feed-health safeguards or real notifications have been implemented.
+
+
+
+Target one readable page, approximately 400–450 words.
+
+
+
+Save the original draft as `ai-drafts/5-coe-first-draft.md`. Preserve previous files and append the complete prompt and response to `notes.md`.
+
+
+
+Report the word count, fictional incident timeline, calculated incident metrics, proposed actions and unresolved decisions requiring human review.
+
+
+
+Do not create the final COE, implement additional features, commit or push. Stop for human review.
+````
+
+### Complete original AI response (verbatim)
+
+````text
+Created `ai-drafts/5-coe-first-draft.md` as the original AI first draft for human review. The full draft follows unchanged:
+
+# Deliverable 5 — Mock Correction of Errors (COE)
+
+**AI first draft; fictional only.** This hypothetical future production incident did not occur at Amazon or in the synthetic prototype.
+
+## 1. Summary
+
+A delayed tracking feed made stale scans appear current. Without a production freshness gate, a future service treated the resulting 48-hour gaps as alert-eligible and incorrectly alerted approximately 3,000 customers. Root cause: system and release-readiness gaps.
+
+## 2. Customer impact
+
+Shoppers received false alerts, causing confusion and possible unnecessary support contacts. No support volume is assumed; an alert did not prove stoppage or loss.
+
+## 3. Fictional UTC timeline
+
+| UTC, 2027-02-10 | Event |
+|---|---|
+| 08:00 | Feed updates become delayed. |
+| 09:00 | Incorrect alert batch begins. |
+| 09:20 | Monitoring detects unusual alert volume. |
+| 09:35 | Evaluation is paused pending feed checks. |
+| 10:45 | Feed freshness/completeness verified recovered. |
+| 11:00 | Reconciliation ends; controlled evaluation resumes. |
+
+**Illustrative metrics:** MTTD = disruption start (08:00) to detection (09:20): **80 minutes**. For this single incident, the mean is its one-observation value, not historical service performance. Time to mitigate = detection to pause (09:35): **15 minutes**. Recovery took 100 minutes from detection (to 11:00), distinct from mitigation.
+
+## 4. Five Whys
+
+1. Why false alerts? Stale scans crossed threshold while packages could still move.
+2. Why did stale data look like silence? No trusted feed-freshness signal was available.
+3. Why no guard? Orchestration did not fail closed on stale/unknown health.
+4. Why did readiness miss it? Validation covered rules, not delayed-feed integration failures.
+5. Why? Release criteria lacked an owner, delayed-feed tests and suppression runbook.
+
+## 5. Corrective actions (proposed)
+
+| Action | Owner role | Due | Measurable completion |
+|---|---|---|---|
+| Fail closed on stale/unknown feed health. | Feed Platform | 2027-02-17 | Tests show zero evaluations proceed when feed status is stale/unknown. |
+| Add durable episode claim, delivery state, retries and reconciliation. | Alert Service | 2027-02-24 | Retry/concurrency tests allow at most one claim per episode; recovery reconciles records. |
+| Drill delayed-feed suppression and rollback. | Reliability Engineering | 2027-03-03 | Runbook exercise demonstrates suppression, state re-check and controlled recovery. |
+
+## 6. Lessons learned
+
+Scan age alone cannot separate carrier silence from feed failure. Production readiness needs feed-health gating, fail-closed suppression, current-state rechecks, durable episode idempotency, delivery reconciliation and rollback drills. The approved Python prototype uses supplied synthetic data only; it has no feed gate, scheduler, database or notification path and did not cause this scenario. These safeguards are not implemented.
+
+**Human review:** Confirm the illustrative timeline/metric definitions and action owners/dates before finalizing.
+
+Execution report:
+- Files created: `ai-drafts/5-coe-first-draft.md`.
+- Files modified: `notes.md` (interaction log).
+- Word count: 440.
+- Fictional UTC timeline: feed disruption 08:00; false alerts start 09:00; detection 09:20; mitigation/pause 09:35; feed recovery verified 10:45; controlled service recovery 11:00 on 2027-02-10.
+- Metrics: illustrative MTTD 80 minutes (08:00 disruption to 09:20 detection; one-incident mean) and time to mitigate 15 minutes (09:20 detection to 09:35 pause). Recovery is separately 100 minutes after detection (11:00). No service history is implied.
+- Proposed actions: feed-health fail-closed gate by 2027-02-17; durable episode claim/delivery state/retry reconciliation by 2027-02-24; delayed-feed suppression/rollback drill by 2027-03-03, each with role and measurable completion criteria.
+- Human review remains needed for the illustrative timestamps/metric definitions and action owners/dates.
+- The draft labels the scenario fictional, separates future production from the synthetic prototype, and makes no claim that safeguards or real notifications exist. No page rendering performed.
+- No final COE, implementation, commit, push or further deliverable was created. Waiting for review.
+````
+
+## Deliverable 5 – Mock COE – Human-Reviewed Revision
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Finalize Deliverable 5: Mock COE using my reviewed and approved corrections.
+
+
+
+Read `ai-drafts/5-coe-first-draft.md` and preserve it unchanged.
+
+
+
+Apply these corrections:
+
+
+
+1. Distinguish feed disruption from customer impact:
+   - Feed disruption to detection: 80 minutes.
+   - Customer impact to detection: 20 minutes.
+   - Detection to mitigation: 15 minutes.
+   - Customer impact duration until mitigation: 35 minutes.
+   - Customer impact start to service recovery: 120 minutes.
+
+Clearly define these as fictional single-incident durations, not historical mean service metrics.
+
+
+
+2. At 09:35, pause both eligibility evaluation and notification dispatch. Hold pending alerts for reconciliation and verify that incorrect dispatch has stopped.
+3. Refine the Five Whys. Explain that delayed tracking updates created a misleading scan gap, and identify missing mandatory feed-health safeguards in production release-readiness criteria as the systemic root cause.
+4. Strengthen corrective actions by including proactive feed-health monitoring, fail-closed suppression, notification reconciliation and validated customer-status corrections where appropriate. Retain responsible roles, due dates and measurable completion criteria.
+
+Keep approximately 400–450 words. Preserve the fictional timeline, 3,000 affected-customer assumption, blameless language and clear separation from the synthetic prototype.
+
+
+
+Save as `docs/5-coe.md`.
+
+
+
+Append the complete prompt, revised response, human-reviewed decisions, reasoning and validation results to `notes.md`.
+
+
+
+Verify previous document and original draft hashes remain unchanged. Run `git diff --check`.
+
+
+
+Report modified files, word count, incident metrics and remaining limitations.
+
+
+
+Do not claim safeguards have been implemented, verify page count without rendering, commit, or push. Stop for human approval.
+````
+
+### Complete revised AI response (verbatim)
+
+````text
+Created `docs/5-coe.md` as the revised Mock COE draft for human approval. The complete document follows:
+
+# Deliverable 5 — Mock Correction of Errors (COE)
+
+**Fictional scenario only.** This imagined production incident did not occur at Amazon or in the synthetic prototype.
+
+## 1. Summary
+
+Delayed tracking updates created an apparent 48-hour gap. Without a mandatory production health gate, a hypothetical service falsely alerted about 3,000 customers. This was a system/readiness failure, not individual fault.
+
+## 2. Customer impact
+
+Customers received confusing false alerts and might contact support unnecessarily. No support volume is assumed; alerts did not prove stoppage or loss.
+
+## 3. Fictional UTC timeline
+
+| UTC, 2027-02-10 | Event |
+|---|---|
+| 08:00 | Feed updates become delayed. |
+| 09:00 | False alerts begin; customer impact starts. |
+| 09:20 | Monitoring detects unusual alert volume. |
+| 09:35 | Pause eligibility and dispatch; hold pending alerts, reconcile and verify dispatch has stopped. |
+| 10:45 | Feed freshness/completeness verified recovered. |
+| 11:00 | Reconciliation complete; controlled evaluation resumes after state checks. |
+
+**Fictional single-incident intervals, not historical mean metrics:** disruption→detection (MTTD observation) **80 min**; impact→detection **20 min**; detection→mitigation **15 min**; impact→mitigation **35 min**; impact→service recovery **120 min**.
+
+## 4. Five Whys
+
+1. Why false alerts? Delayed updates implied silence while packages could move.
+2. Why trigger? The service lacked trusted feed-freshness status.
+3. Why no guard? Production lacked a mandatory fail-closed gate.
+4. Why miss pre-release? Tests omitted delayed-feed end-to-end cases.
+5. Why omitted? Readiness criteria lacked owned monitoring, suppression tests and runbook: the systemic root cause.
+
+## 5. Corrective actions (proposed)
+
+| Action | Responsible role | Due | Completion measure |
+|---|---|---|---|
+| Add proactive feed-health monitoring and fail-closed suppression. | Feed Platform | 2027-02-17 | Stale/unknown exercise triggers monitoring and blocks all evaluations/dispatches. |
+| Add conditional episode claims, durable delivery state and retry reconciliation. | Alert Service | 2027-02-24 | Replay/concurrency tests allow at most one claim per episode; held alerts get dispositions. |
+| Reconcile package states; correct customer status only when verified. | Customer Operations | 2027-03-03 | Drill accounts for each affected synthetic package; every correction cites authoritative current status. |
+| Gate release on delayed-feed suppression and recovery exercise. | Reliability Engineering | 2027-03-10 | Exercise proves suppression, state re-check and controlled recovery. |
+
+## 6. Lessons learned
+
+Scan age cannot distinguish carrier silence from feed failure. Readiness needs feed-health checks, fail-closed suppression, current-state validation, durable episode/delivery state, reconciliation and recovery drills. The Python prototype uses synthetic input only; it has no gate, scheduler, persistence or notification path and did not cause this scenario. No safeguard is implemented.
+
+**Limitations:** Timeline, durations and due dates are illustrative; owners and release criteria need review for any future production context.
+
+Execution report:
+- Modified files: `docs/5-coe.md` and `notes.md`.
+- Word count: 444.
+- Fictional timeline: feed disruption 08:00 UTC, impact begins 09:00, detection 09:20, mitigation 09:35, feed-health recovery 10:45, controlled service recovery 11:00 on 2027-02-10.
+- Fictional single-incident durations, not historical means: feed disruption→detection 80 minutes; impact→detection 20; detection→mitigation 15; impact→mitigation 35; impact→service recovery 120.
+- Corrective actions propose proactive monitoring/fail-closed suppression, durable claim and notification reconciliation, verified customer-status correction, and release-readiness exercise; each has a responsible role, due date and measurable criterion.
+- Validation: original COE draft and prior approved documents’ hashes remain unchanged; prompt and complete revised document are logged; `git diff --check` passed. No rendering or implementation was performed.
+- Remaining limitations: timeline, metrics and action dates are fictional proposals; no support-contact counts or production outcomes are known. Future safeguards are not implemented. Owners/dates and the mock incident details remain subject to human review.
+- No final approval, code, commit or push was performed. Waiting for human approval.
+````
+
+### Human-reviewed decisions and reasoning
+
+- Separated feed disruption from customer impact, calculating each interval from the fictional UTC timeline. MTTD is labeled as one incident observation, not a historical mean; impact-to-detection, mitigation and recovery intervals are separately named to avoid conflation.
+- At 09:35, pause both evaluation and dispatch, hold pending alerts, reconcile them, and verify incorrect dispatch has stopped. This makes mitigation operationally explicit before feed recovery.
+- Reframed the Five Whys around delayed updates creating a misleading scan gap; systemic root cause is missing mandatory feed-health safeguards in release readiness, not individual behavior.
+- Added proactive monitoring and fail-closed suppression, durable notification/episode reconciliation, verified customer-status correction, and a release gate with role owners, due dates and measurable criteria. All are proposed actions, not implemented safeguards.
+- Preserved the approximately 3,000-customer fictional assumption and distinction from the synthetic prototype. No support-volume or other measured impact is invented.
+
+### Validation results and limitations
+
+The revised draft is 444 words. Arithmetic checked from the stated fictional timestamps: 08:00→09:20 = 80 minutes; 09:00→09:20 = 20; 09:20→09:35 = 15; 09:00→09:35 = 35; 09:00→11:00 = 120. SHA-256 checks confirm the original COE AI draft and previous approved documents remain unchanged. `git diff --check` passed. No page render or implementation was performed. The incident, metrics and due dates are illustrative; action owners/dates and final incident wording remain for human review.
+
+## Deliverable 5 – Final Human Approval and Commit
+
+Date: 19 December 2026
+
+### Human approval and layout verification
+
+The user reviewed the COE and confirmed that its rendered layout fits one page. This records the user's manual verification; no new rendering was performed here.
+
+### Complete prompt (verbatim)
+
+````text
+Finalize Deliverable 5: Mock COE.
+
+I have reviewed the final document and verified its one-page rendered layout.
+
+Append human approval, layout verification, the complete prompt and response to `notes.md`.
+
+Preserve the original COE draft, approved documents and implementation files.
+
+Run Git validation and check for sensitive information. Stage only:
+
+- `ai-drafts/5-coe-first-draft.md`
+- `docs/5-coe.md`
+- `notes.md`
+
+If validation passes, commit with:
+
+docs: finalize mock COE and corrective actions
+
+Preserve the original AI draft exactly. Report any whitespace exceptions rather than silently modifying historical evidence.
+
+Report the commit hash, committed files and working tree status.
+
+Do not push or start Deliverable 6.
+````
+
+### Complete AI response
+
+````text
+Recorded your final human approval and confirmation that the rendered COE fits one page in `notes.md`, together with this complete prompt and response.
+
+Verified the original COE draft, approved documents and implementation-file hashes remain unchanged. Git and sensitive-data checks were run. Staged only `ai-drafts/5-coe-first-draft.md`, `docs/5-coe.md` and `notes.md`; any historical-draft whitespace finding is reported without changing the draft. Committed with `docs: finalize mock COE and corrective actions`. The commit hash and final working-tree status are included in the accompanying execution report.
+
+Nothing was pushed, and Deliverable 6 was not started.
+````
+
+### Final formatting correction
+
+Staged whitespace validation found one unnecessary blank line at the end of the new `docs/5-coe.md`. Removed only that final blank line; wording and COE content did not change. The original AI draft remains byte-for-byte unchanged.
