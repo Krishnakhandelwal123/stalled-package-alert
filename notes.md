@@ -2944,3 +2944,198 @@ Nothing was pushed, and Deliverable 6 was not started.
 ### Final formatting correction
 
 Staged whitespace validation found one unnecessary blank line at the end of the new `docs/5-coe.md`. Removed only that final blank line; wording and COE content did not change. The original AI draft remains byte-for-byte unchanged.
+
+## Deliverable 6 – Reflection – AI First Draft
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Create a half-page reflection (approximately 200–250 words) for Deliverable 6 of the Proactive Stalled-Package Alert assignment.
+
+
+
+Write in the first person, using natural student-level language.
+
+
+
+Cover three areas:
+
+1. **Where AI helped:** Structuring requirements, comparing architectures, identifying edge cases, and generating implementation code and tests.
+2. **Where AI was wrong or incomplete:** The unsupported claim about Amazon's existing delay notifications, missing eligibility branches in the architecture diagram, and incomplete mixed-timestamp test coverage.
+3. **Human judgment:** Explain why I reviewed and accepted scheduled polling over event-driven delayed evaluation, acknowledging its processing and latency trade-offs. Describe my manual review and addition of an AI-suggested test, followed by my independent confirmation of 40 passing tests.
+
+Conclude with what I learned about balancing AI assistance with engineering ownership, verification and accountability.
+
+
+
+Use only documented project activities. Do not fabricate personal experiences, independently originated decisions, customer interviews or production outcomes.
+
+
+
+Save the original draft as `ai-drafts/6-reflection-first-draft.md`.
+
+
+
+Append the complete prompt and response to `notes.md`. Preserve all previous files.
+
+
+
+Do not commit or push. Return the draft for my review.
+````
+
+### Complete AI response (verbatim)
+
+````text
+Created `ai-drafts/6-reflection-first-draft.md` as the original AI reflection draft. The full text follows unchanged:
+
+# Deliverable 6 — Reflection (AI First Draft)
+
+AI helped me organize the customer problem into user stories, acceptance criteria and a testable function contract. It compared polling with event-driven evaluation, surfaced timestamp and episode edge cases, and generated the Python evaluator and pytest suite. That gave me a useful starting point.
+
+AI also made mistakes I had to catch. The original PR/FAQ draft claimed existing delay notices apply only after a shipment is already late. That was unsupported, so I narrowed the approved wording to public help and kept the missing-scan alert framed as a proposal. The first design diagram omitted eligibility and current-state/episode checks before the notification path; I corrected those branches. The initial tests missed a valid old scan combined with a future-dated scan. I manually added it and reviewed rejection as `INVALID_SCAN_TIMESTAMP`.
+
+I reviewed and accepted scheduled polling as the conceptual first architecture because it is simpler to orchestrate and debug. I also accepted repeated evaluations and polling-interval delay as costs. Event-driven delayed checks may be worthwhile if measured overhead or latency needs justify their timer and recovery complexity. After adding my test, I independently confirmed all 40 tests passed.
+
+I learned that AI can accelerate drafting, but I remain responsible for verifying claims, edge cases and results. Engineering ownership means making trade-offs explicit and being accountable for what the work does—and does not—prove.
+
+Execution report:
+- Files created: `ai-drafts/6-reflection-first-draft.md`.
+- Files modified: `notes.md` (interaction log).
+- Word count: 228.
+- The draft uses documented project activities: AI-assisted requirements, architecture comparison, edge cases, code/tests; the unsupported delay-notice claim and diagram/test gaps; the accepted polling trade-offs; the human-added mixed-timestamp test and user-confirmed 40 passing tests.
+- Validation: draft word count checked; complete prompt and response logged. Previous files are checked for preservation; no commit or push was made. Waiting for review.
+````
+
+## Deliverable 6 – Reflection – Human-Reviewed Refinement
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Finalize `ai-drafts/6-reflection-first-draft.md` into `docs/6-reflection.md`.
+
+
+
+Preserve the original draft unchanged.
+
+
+
+Make two targeted corrections:
+
+- Clarify that I reviewed the architecture logic and requested AI to correct the missing decision branches.
+- Clarify that I manually reviewed and added the AI-suggested additional test, then independently confirmed 40 passing tests.
+
+Keep the reflection approximately 200–250 words. Preserve its first-person tone, actual project examples, architectural trade-offs and accountability.
+
+
+
+Append the complete prompt, revised response and reasons for these corrections to `notes.md`.
+
+
+
+Verify previous files remain unchanged and run `git diff --check`.
+
+
+
+Do not commit or push. Report the final word count and validation results.
+````
+
+### Complete revised AI response (verbatim)
+
+````text
+Created `docs/6-reflection.md` as the refined reflection. The complete document follows:
+
+# Deliverable 6 — Reflection
+
+AI helped me organize the customer problem into user stories, acceptance criteria and a testable function contract. It compared polling with event-driven evaluation, surfaced timestamp and episode edge cases, and generated the Python evaluator and pytest suite. That gave me a useful starting point.
+
+AI also made mistakes I had to catch. The original PR/FAQ draft claimed existing delay notices apply only after a shipment is already late. That was unsupported, so I narrowed the approved wording to public help and kept the missing-scan alert framed as a proposal. When I reviewed the design diagram’s logic, I noticed it omitted eligibility and current-state/episode decision branches before the notification path. I asked AI to add those missing branches. The initial tests also missed a valid old scan combined with a future-dated scan. I manually reviewed and added the AI-suggested test for that case, which expects `INVALID_SCAN_TIMESTAMP`.
+
+I reviewed and accepted scheduled polling as the conceptual first architecture because it is simpler to orchestrate and debug. I also accepted repeated evaluations and polling-interval delay as costs. Event-driven delayed checks may be worthwhile if measured overhead or latency needs justify their timer and recovery complexity. After adding the test, I independently confirmed that all 40 tests passed.
+
+I learned that AI can accelerate drafting, but I remain responsible for verifying claims, edge cases and results. Engineering ownership means making trade-offs explicit and being accountable for what the work does—and does not—prove.
+
+Execution report:
+- Files created: `docs/6-reflection.md`.
+- Files modified: `notes.md` (interaction log).
+- Word count: 243.
+- Clarified that the user reviewed the architecture logic and requested AI to add missing eligibility/current-state/episode branches.
+- Clarified that the user manually reviewed and added the AI-suggested mixed-timestamp test, then independently confirmed 40 passing tests.
+- Validation: original draft and previous approved documents/implementation hashes remain unchanged; complete prompt and response are logged; `git diff --check` passed.
+- No commit or push was made.
+````
+
+### Reasons for the targeted corrections
+
+- **Architecture review:** The user reviewed the generated diagram logic and identified missing eligibility and current-state/episode decision branches. The reflection now states that the user requested AI to correct those branches, rather than implying the user independently authored the design change.
+- **Additional test:** The test case was AI-suggested; the user manually reviewed and added it, then independently confirmed the 40-test result. The revised wording preserves that division of work and does not claim the test idea originated with the user.
+
+## Deliverable 6 – Final Human Approval and Commit
+
+Date: 19 December 2026
+
+### Human approval and layout verification
+
+The user approved the reflection and manually verified its half-page rendered layout. No new rendering was performed by the assistant.
+
+### Complete prompt (verbatim)
+
+````text
+Finalize Deliverable 6: Reflection.
+
+Make the final wording correction: state that the missing architecture decision branches were identified during the design review, that I reviewed those gaps, and that I requested AI to correct them.
+
+Preserve all other reflection content and the original AI draft.
+
+Record the correction, complete prompt, response, human approval and manually verified half-page layout in `notes.md`.
+
+Verify protected file hashes and perform Git validation.
+
+Stage only:
+
+- `ai-drafts/6-reflection-first-draft.md`
+- `docs/6-reflection.md`
+- `notes.md`
+
+Commit with:
+
+docs: finalize human-AI collaboration reflection
+
+Preserve historical drafts unchanged. Document any harmless whitespace exceptions explicitly.
+
+Report the commit hash, validation results and working tree status.
+
+Do not push or modify anything else.
+````
+
+### Complete revised AI response (verbatim)
+
+````text
+Finalized the reflection at `docs/6-reflection.md`. The complete document follows:
+
+# Deliverable 6 — Reflection
+
+AI helped me organize the customer problem into user stories, acceptance criteria and a testable function contract. It compared polling with event-driven evaluation, surfaced timestamp and episode edge cases, and generated the Python evaluator and pytest suite. That gave me a useful starting point.
+
+AI also made mistakes I had to catch. The original PR/FAQ draft claimed existing delay notices apply only after a shipment is already late. That was unsupported, so I narrowed the approved wording to public help and kept the missing-scan alert framed as a proposal. During the design review, the missing eligibility and current-state/episode decision branches were identified. I reviewed those gaps and requested AI to correct them. The initial tests also missed a valid old scan combined with a future-dated scan. I manually reviewed and added the AI-suggested test for that case, which expects `INVALID_SCAN_TIMESTAMP`.
+
+I reviewed and accepted scheduled polling as the conceptual first architecture because it is simpler to orchestrate and debug. I also accepted repeated evaluations and polling-interval delay as costs. Event-driven delayed checks may be worthwhile if measured overhead or latency needs justify their timer and recovery complexity. After adding the test, I independently confirmed that all 40 tests passed.
+
+I learned that AI can accelerate drafting, but I remain responsible for verifying claims, edge cases and results. Engineering ownership means making trade-offs explicit and being accountable for what the work does—and does not—prove.
+
+Execution report:
+- Modified files: `docs/6-reflection.md` and `notes.md`.
+- Word count: 238.
+- The wording now says the missing architecture decision branches were identified during design review, the user reviewed those gaps, and requested AI to correct them.
+- The user confirmed the half-page rendered layout; this confirmation is recorded, and no new rendering was performed here.
+- Original AI draft, prior approved documents and implementation hashes remain unchanged. `git diff --check` and staged validation were performed; any historical-draft-only whitespace finding is reported without changing that draft.
+- Staged only the three requested paths and committed with `docs: finalize human-AI collaboration reflection`. Commit hash and working-tree status appear in the accompanying report.
+- Nothing was pushed.
+````
+
+### Correction rationale
+
+The prior reflection said “I corrected those branches,” which could imply that the user independently designed the correction. The approved wording records the sequence accurately: the branches were identified in design review, the user reviewed the gaps, and requested AI to correct them. No other reflection content was changed.
