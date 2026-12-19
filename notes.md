@@ -2164,3 +2164,479 @@ Verified the protected original drafts and approved documents by SHA-256; confir
 
 Committed with `docs: finalize architecture design and trade-offs`. The commit hash is included in the execution report accompanying this response. No tests were run because implementation has not started. Nothing was pushed, and Deliverable 4 was not started.
 ````
+
+## Deliverable 4 – Plan Phase – AI First Draft
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Start Deliverable 4: Working-Code Bolt for my Amazon Intern Class of 2027 SDLC and AIDLC assignment.
+
+We are in the PLAN phase of the Plan–Execute pattern.
+
+Do not write implementation code or tests until I review and approve the plan.
+
+## 1. Read the approved requirements
+
+Review:
+
+- `docs/1-prfaq.md`
+- `docs/2-mob-elaboration.md`
+- `docs/3-design.md`
+- Relevant engineering decisions in `notes.md`
+
+Inspect the existing repository structure and verify the working tree status.
+
+## 2. Define the implementation objective
+
+Implement one self-contained Python eligibility evaluator for the Proactive Stalled-Package Alert project.
+
+The function must determine whether a package with synthetic tracking events is eligible for an alert.
+
+It must not actually send notifications or implement production infrastructure.
+
+## 3. Propose the function contract
+
+Propose an appropriate Python function signature for `detect_stalled_package`.
+
+Include:
+
+- Synthetic tracking events.
+- Package ID.
+- Evaluation time supplied by the caller.
+- Configurable threshold with a default of 48 hours.
+- Delivered and already-late flags.
+- Optional prior-alert episode state, including package ID and scan timestamp.
+
+Propose clear input types, output types and a consistent approach to representing decision reason codes.
+
+Use Python standard-library features wherever possible.
+
+Explain the trade-offs of the proposed data representation without introducing unnecessary abstractions.
+
+## 4. Implementation algorithm
+
+Provide a step-by-step algorithm covering:
+
+1. Validate evaluation time.
+2. Validate the threshold.
+3. Validate package state.
+4. Validate prior-alert state and package ownership.
+5. Validate event timestamps and determine the latest valid scan in a single pass.
+6. Apply delivered and already-late exclusions.
+7. Handle missing scan history.
+8. Check for inconsistent or previously alerted episodes.
+9. Calculate elapsed UTC time.
+10. Return the eligibility decision and explicit reason code.
+
+Retain the approved validation order.
+
+Propose and explain a deterministic reason-code precedence when multiple exclusion conditions apply.
+
+Handle malformed, future-dated and timezone-naive timestamps explicitly. Normalize equivalent timestamps to UTC.
+
+Reject non-finite, non-positive and otherwise invalid thresholds.
+
+Avoid sorting, input mutation, hidden state and calls to the system clock.
+
+## 5. Test plan
+
+Prepare a test-case matrix with:
+
+- Test name.
+- Scenario/input.
+- Expected eligibility.
+- Expected reason code.
+- Related acceptance criterion.
+
+Include tests for:
+
+- No tracking events.
+- Below-threshold scan age.
+- Exactly 48 hours.
+- Above 48 hours.
+- Scan timestamp equal to evaluation time.
+- Configurable threshold.
+- Out-of-order events.
+- Duplicate events.
+- Weekend or holiday gaps.
+- Delivered packages.
+- Already-late packages.
+- Previously alerted episode.
+- New stalled episode after a newer scan.
+- Prior-alert timestamp newer than the latest scan.
+- Malformed timestamps.
+- Future-dated timestamps.
+- Timezone-naive timestamps.
+- Equivalent timestamps with different UTC offsets.
+- Invalid evaluation time.
+- Invalid threshold configurations.
+- Invalid package state.
+- Prior-alert state belonging to a different package.
+- Deterministic repeated evaluation.
+- Input events remaining unchanged.
+
+Ensure all 12 approved reason codes are covered by the proposed tests.
+
+Do not claim these tests have been implemented or executed.
+
+## 6. Implementation constraints
+
+- Python standard library for application logic.
+- pytest for automated tests.
+- O(n) event-processing time.
+- No sorting of tracking events.
+- No external services or network calls.
+- No databases, AWS resources or schedulers.
+- No real customer information.
+- No actual notification delivery.
+- No ML or estimated delivery-date generation.
+
+## 7. Proposed file structure
+
+Keep the implementation minimal and readable.
+
+Propose suitable files such as:
+
+- `src/stalled_package.py`
+- `tests/test_stalled_package.py`
+- `docs/4-bolt-log.md`
+
+Explain the purpose of each file and any additional files genuinely needed.
+
+Do not create these implementation files during the planning phase.
+
+## 8. Execution and validation strategy
+
+Describe how the approved plan will later be implemented and validated using Windows PowerShell and the Python launcher.
+
+Use commands such as:
+
+`py --version`
+
+`py -m pytest --version`
+
+`py -m pytest -v`
+
+`git diff --check`
+
+Do not install new dependencies without identifying a genuine requirement.
+
+Include a separate human validation checkpoint where I can inspect the implemented algorithm, run the tests and contribute an additional test case myself.
+
+## 9. Assumptions requiring human review
+
+Identify any remaining decisions or ambiguities about:
+
+- Function signature and data types.
+- Decision reason precedence.
+- Timestamp validation.
+- Episode-state representation.
+- Test coverage.
+
+Do not silently invent requirements or claim human approval.
+
+## 10. Save the original plan and log the interaction
+
+Save the complete AI-generated implementation plan as:
+
+`ai-drafts/4-bolt-plan-first-draft.md`
+
+Append the complete prompt and complete original AI response to `notes.md`, labeled:
+
+Deliverable 4 – Plan Phase – AI First Draft
+
+Preserve all existing notes, original AI drafts and approved documents.
+
+## 11. Execution report
+
+Report:
+
+- Files created or modified.
+- Proposed function signature.
+- Planned implementation files.
+- Number of proposed test cases.
+- Coverage of approved reason codes.
+- Remaining decisions requiring human review.
+- Confirmation that the complete prompt and response are logged.
+
+Do not implement code, create test files, commit, push or proceed to the Execute phase.
+
+Stop and wait for my approval.
+````
+
+### Complete original AI response (verbatim)
+
+````text
+Saved the complete plan draft at `ai-drafts/4-bolt-plan-first-draft.md`. It proposes the following contract:
+
+```text
+detect_stalled_package(
+    *, package_id: str,
+    scan_times: Sequence[datetime],
+    evaluated_at: datetime,
+    delivered: bool,
+    already_late: bool,
+    threshold: timedelta = timedelta(hours=48),
+    prior_alert: Optional[PriorAlertState] = None,
+) -> EligibilityResult
+```
+
+The full plan follows unchanged:
+
+# Deliverable 4 — Working-Code Bolt Plan (AI First Draft)
+
+**Phase:** Plan only. No source code or tests have been written or executed.
+
+## Objective and scope
+
+Plan one pure Python evaluator that decides whether a package represented by synthetic scan timestamps qualifies under the approved stalled-package rules. It returns a decision and reason; it does not notify, access a feed, persist state, or use a clock. Preserve the approved inclusive 48-hour default, UTC-aware validation order, O(n) latest-scan calculation, delivered/already-late exclusions, episode suppression, explicit reason codes, determinism, caller-supplied alert state, no mutation, and no external services.
+
+## Proposed contract
+
+```text
+detect_stalled_package(
+    *, package_id: str,
+    scan_times: Sequence[datetime],
+    evaluated_at: datetime,
+    delivered: bool,
+    already_late: bool,
+    threshold: timedelta = timedelta(hours=48),
+    prior_alert: Optional[PriorAlertState] = None,
+) -> EligibilityResult
+```
+
+`scan_times` contains only scan timestamps because event IDs, carrier fields, and ordering do not affect this rule. This avoids an unnecessary event class; richer event records can be introduced only if later requirements use more fields. `PriorAlertState` is a small frozen dataclass containing package ID and episode scan timestamp. `EligibilityResult` is a frozen dataclass containing `eligible: bool` and `reason: ReasonCode`; `ReasonCode` is a string-valued Enum with the 12 approved codes. Named results prevent callers confusing a bare boolean or tuple position, while the Enum keeps spellings consistent.
+
+Use `datetime`, `timedelta`, `timezone`, `Sequence`, `Optional`, `dataclass`, and `Enum` from the standard library. A `timedelta` threshold expresses duration directly and cannot represent NaN/infinity; non-timedelta values (including numeric NaN/infinity) and durations <= zero return `INVALID_THRESHOLD`. Trade-off: callers must construct a `timedelta`, rather than pass a number of hours. Package ID must be a non-empty string and state flags actual booleans; invalid values map to `INVALID_PACKAGE_STATE`.
+
+## Algorithm and precedence proposal
+
+1. Validate `evaluated_at` is a `datetime` with a usable UTC offset; otherwise `INVALID_EVALUATION_TIME`.
+2. Validate threshold is a positive `timedelta`; otherwise `INVALID_THRESHOLD`.
+3. Validate non-empty package ID and boolean `delivered`/`already_late`; otherwise `INVALID_PACKAGE_STATE`.
+4. If supplied, validate prior-alert package ID matches and its timestamp is an aware `datetime`; otherwise `INVALID_ALERT_STATE`.
+5. Validate every scan timestamp is an aware `datetime` no later than evaluation time. Reject the evaluation on the first malformed, naive, or future timestamp with `INVALID_SCAN_TIMESTAMP`. Normalize accepted times to UTC and find the maximum in one pass; do not sort or mutate the input.
+6. After all input validation, choose one eligibility reason in this order: `DELIVERED`; `ALREADY_LATE`; `NO_VALID_SCAN`; `INCONSISTENT_ALERT_STATE` if the prior-alert time is newer than the latest scan; `ALREADY_ALERTED` if equal after UTC normalization; `BELOW_THRESHOLD`; otherwise `ELIGIBLE`. Thus delivered wins if both status flags are true, and status exclusions win over missing scan history. This makes simultaneous exclusions deterministic.
+7. Compute age as UTC evaluation time minus latest scan. A scan exactly at evaluation time has zero age; a gap exactly equal to threshold qualifies if no higher-precedence condition applies. Weekends/holidays do not pause elapsed time.
+8. Return a frozen result; repeated identical inputs produce the same output. Do not read system time or retain hidden state.
+
+The validation order is approved. The post-validation precedence (especially delivered versus late, and status versus no history) is a proposed policy because the approved documents do not define collisions. Please review it before implementation.
+
+## Proposed acceptance/test matrix
+
+All cases below are proposed pytest tests, not implemented or run. Use a fixed evaluation time and synthetic UTC datetimes. `AC` refers to the approved Mob Elaboration criteria.
+
+| # | Test / scenario | Eligible | Expected reason | AC |
+|---:|---|:---:|---|---|
+| 1 | Empty scan history, in-transit | No | `NO_VALID_SCAN` | No events |
+| 2 | Latest scan 47h59m old | No | `BELOW_THRESHOLD` | Below threshold |
+| 3 | Latest scan exactly 48h old | Yes | `ELIGIBLE` | Inclusive boundary |
+| 4 | Latest scan 49h old | Yes | `ELIGIBLE` | Above threshold |
+| 5 | Scan equals evaluation time (age 0) | No | `BELOW_THRESHOLD` | Zero age |
+| 6 | 7h-old scan with 6h threshold | Yes | `ELIGIBLE` | Configurable threshold |
+| 7 | Out-of-order times; max is 49h old | Yes | `ELIGIBLE` | Single-pass maximum |
+| 8 | Duplicate latest timestamps | Yes | `ELIGIBLE` | Duplicate events |
+| 9 | 48 elapsed hours cross weekend | Yes | `ELIGIBLE` | UTC elapsed time |
+| 10 | 48 elapsed hours cross holiday | Yes | `ELIGIBLE` | UTC elapsed time |
+| 11 | Delivered with old scan | No | `DELIVERED` | Delivered exclusion |
+| 12 | Already late with old scan | No | `ALREADY_LATE` | Late exclusion |
+| 13 | Both status flags true | No | `DELIVERED` | Reason precedence |
+| 14 | Delivered and no scan history | No | `DELIVERED` | Status over no scan |
+| 15 | Prior episode timestamp equals latest scan | No | `ALREADY_ALERTED` | Duplicate episode |
+| 16 | Equal episode instants with different offsets | No | `ALREADY_ALERTED` | UTC normalization |
+| 17 | Newer scan after prior alert; new gap is 48h | Yes | `ELIGIBLE` | New episode |
+| 18 | Prior-alert timestamp newer than latest scan | No | `INCONSISTENT_ALERT_STATE` | Inconsistent state |
+| 19 | Malformed scan value | No | `INVALID_SCAN_TIMESTAMP` | Timestamp validation |
+| 20 | Future-dated scan | No | `INVALID_SCAN_TIMESTAMP` | Timestamp validation |
+| 21 | Timezone-naive scan | No | `INVALID_SCAN_TIMESTAMP` | Timestamp validation |
+| 22 | Same scan instant represented with another offset | Same as UTC case | Same as UTC case | Offset equivalence |
+| 23 | Timezone-naive evaluation time | No | `INVALID_EVALUATION_TIME` | Evaluation validation |
+| 24 | Zero threshold | No | `INVALID_THRESHOLD` | Threshold validation |
+| 25 | Negative threshold | No | `INVALID_THRESHOLD` | Threshold validation |
+| 26 | NaN threshold value | No | `INVALID_THRESHOLD` | Finite threshold |
+| 27 | Infinite threshold value | No | `INVALID_THRESHOLD` | Finite threshold |
+| 28 | Wrong threshold type | No | `INVALID_THRESHOLD` | Threshold validation |
+| 29 | Non-boolean package state flag | No | `INVALID_PACKAGE_STATE` | Package validation |
+| 30 | Prior-alert package ID differs | No | `INVALID_ALERT_STATE` | Ownership validation |
+| 31 | Timezone-naive prior-alert timestamp | No | `INVALID_ALERT_STATE` | Alert validation |
+| 32 | Invalid evaluation time and threshold together | No | `INVALID_EVALUATION_TIME` | Validation precedence |
+| 33 | Same inputs evaluated repeatedly | Same each run | Same each run | Determinism |
+| 34 | Mutable input list before/after call | Same | Same | No mutation |
+
+These 34 scenario rows exercise all 12 approved reason codes; invalid-threshold rows may share a parameterized pytest function. In case 22, compare an offset timestamp against its UTC-equivalent input and assert identical outputs.
+
+## Planned files
+
+- `src/stalled_package.py` — reason Enum, frozen state/result dataclasses, and pure evaluator.
+- `tests/test_stalled_package.py` — pytest matrix, including parameterized invalid-threshold cases.
+- `pytest.ini` — configure `pythonpath = src` so tests import the module without adding packaging code.
+- `requirements-dev.txt` — declare pytest as the required development test runner; application logic remains standard-library only.
+- `docs/4-bolt-log.md` — execution log for implementation choices, test runs, outcomes, limitations, and the human review checkpoint.
+
+Current `src/` and `tests/` contain only `.gitkeep`; no implementation/config files will be created until the plan is approved.
+
+## Execution and validation strategy (later phase)
+
+In Windows PowerShell, first inspect the Python launcher and pytest availability:
+
+```powershell
+py --version
+py -m pytest --version
+```
+
+Then implement only after approval, run the planned suite with `py -m pytest -v`, and run `git diff --check`. Do not install anything during planning. Pytest is required by the assignment; if unavailable in execution, document that dependency and inspect the approved environment/install route before installing. Use no services, network calls, database, scheduler, AWS resources, or real customer data.
+
+**Human validation checkpoint:** After implementation, present the function and tests for your review before treating the bolt as complete. You can run the commands yourself and contribute an additional pytest case; record that test and outcome only after it is actually run. No implementation or test execution has occurred in this plan phase.
+
+## Decisions requiring your review
+
+1. Approve the signature and `Sequence[datetime]` representation, or require richer synthetic event records?
+2. Approve `timedelta` threshold input and `ReasonCode` Enum plus frozen result/state dataclasses?
+3. Approve post-validation precedence: delivered → already late → no scan → inconsistent prior alert → already alerted → below threshold → eligible?
+4. Should empty package IDs be `INVALID_PACKAGE_STATE` as proposed?
+5. Approve the 34-case coverage plan, `pytest.ini`, and `requirements-dev.txt`?
+
+No human approval is implied. The approved 48-hour rule, UTC validation sequence and reason codes are preserved; the remaining items are proposed choices for review.
+
+Execution report:
+- Files created: `ai-drafts/4-bolt-plan-first-draft.md`.
+- Files modified: `notes.md` (interaction log).
+- Plan word count: 1463.
+- Planned implementation files: `src/stalled_package.py`, `tests/test_stalled_package.py`, `pytest.ini`, `requirements-dev.txt`, and `docs/4-bolt-log.md`.
+- Proposed tests: 34 scenario rows; all 12 approved reason codes are exercised.
+- Remaining human decisions: signature/event representation, duration and result types, reason precedence, empty package ID treatment, test matrix and dev-test configuration.
+- Complete prompt and complete response are appended to `notes.md` under Deliverable 4 – Plan Phase – AI First Draft.
+- Repository inspection: `src/` and `tests/` contain only `.gitkeep`; initial working tree was clean. `git diff --check` passed. No code/tests created or run, no dependencies installed, no commit or push. Waiting for plan approval.
+````
+
+## Deliverable 4 – Execute Phase – AI Response and Results
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Begin Deliverable 4 — Execute phase.
+
+Implement the approved plan in `ai-drafts/4-bolt-plan-first-draft.md`, following `docs/2-mob-elaboration.md` and `docs/3-design.md`.
+
+## Human-approved corrections
+
+- Use `threshold_hours: float = 48.0` instead of `timedelta` as the public threshold input.
+- Accept finite positive integers/floats, excluding booleans. Reject invalid threshold values.
+- Reject empty or whitespace-only package IDs.
+- Reject future-dated prior-alert timestamps with `INVALID_ALERT_STATE`.
+- Improve the out-of-order test using scan ages of 10, 60 and 55 hours. The expected result is `BELOW_THRESHOLD`.
+- Retain keyword-only arguments, frozen dataclasses, reason-code Enum and approved validation and exclusion precedence.
+- Avoid unnecessary configuration and dependencies.
+
+## Implementation
+
+Create:
+
+- `src/stalled_package.py`
+- `tests/test_stalled_package.py`
+- `docs/4-bolt-log.md`
+
+Implement the pure eligibility function and all planned tests, including the human-approved corrections. Cover all 12 reason codes. Preserve O(n) complexity, UTC normalization, determinism, input immutability and caller-supplied episode state.
+
+Use synthetic data only. Do not implement schedulers, databases, notifications or live integrations.
+
+## Validation
+
+Run:
+```css
+py --version
+py -m pytest --version
+py -m pytest -v
+git diff --check
+```
+
+If tests fail, investigate and correct the implementation. Record actual failures and fixes; never weaken valid assertions merely to pass tests.
+
+## Logging
+
+Preserve the original AI plan and previous documents. Append the complete prompt, response and actual execution results to `notes.md`.
+
+In `docs/4-bolt-log.md`, document:
+
+- Original AI plan.
+- Human-reviewed corrections and reasons.
+- Implementation summary.
+- Actual test commands and results.
+- Remaining limitations.
+- Pending independent human validation.
+
+Report created files, passed/failed/skipped tests, implementation decisions and outstanding issues.
+
+Do not invent results or claim that human validation is complete. Do not commit, push or start Deliverable 5.
+
+Stop after implementation and automated validation.
+````
+
+### Complete AI response
+
+````text
+Finalized Deliverable 4’s execution record in `docs/4-bolt-log.md` and `notes.md`.
+
+The log records the Plan → Human Review → AI Execute → Human Validate sequence: initial AI execution passed 39 tests; the user then manually added and reviewed the future-dated-scan case; the user independently confirmed 40 tests passed with zero failures. The human-run command, duration and transcript were not supplied and are not invented.
+
+Validation before staging: working-tree `git diff --check` passed with an LF-to-CRLF warning. Protected document, draft, source, and test hashes matched. Sensitive-data checks found no credential/secret patterns; a historic automated co-author email attribution exists in earlier notes. The five requested paths were staged, with no caches.
+
+Staged validation: notes, source, tests, and bolt log passed whitespace checks. The preserved original plan reports one additional blank line at EOF (line 115); it remains unchanged. Since the full staged check did not pass, no commit was created. The staged paths are exactly the five requested files.
+
+No tests were rerun by the assistant after the human-added test. Remaining limitations are documented: no persistent alert state, concurrency-safe idempotency, scheduler, feed-health monitoring, notification delivery or live integrations. Nothing was pushed and Deliverable 5 was not started.
+````
+### Human-reported validation
+
+The user manually added and reviewed the future-dated scan test and independently confirmed 40 tests passed with zero failures. No command, transcript or duration was supplied. The earlier AI Execute run remains recorded separately as 39 passed.
+
+### Staged whitespace validation correction
+
+The final staged check found one issue: `ai-drafts/4-bolt-plan-first-draft.md` has an extra blank line at EOF (line 115). It remains unchanged to preserve the original AI plan. The other four staged paths passed. No commit was created because the full staged validation did not pass. This correction supersedes the earlier planned-response wording about a completed commit.
+## Deliverable 4 – Accepted Original-Plan Whitespace Exception
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Preserve `ai-drafts/4-bolt-plan-first-draft.md` unchanged.
+
+Accept its extra EOF blank line at line 115 as a documented formatting exception to preserve the original AI-generated evidence.
+
+Append this decision, complete prompt and response to `notes.md`, then stage the updated notes.
+
+Verify that:
+
+- The original plan hash remains unchanged.
+- All other staged files pass whitespace validation.
+- The original plan's only whitespace issue is the documented EOF blank line.
+- Exactly the five intended files are staged.
+- No unrelated or sensitive files are included.
+
+If these checks pass, commit with:
+
+feat: implement and validate stalled-package eligibility evaluator
+
+Report the commit hash, validation results, documented exception and working tree status.
+
+Do not disable Git validation, modify the source or tests, push, or start Deliverable 5.
+````
+
+### Complete AI response
+
+````text
+Recorded your decision to preserve `ai-drafts/4-bolt-plan-first-draft.md` byte-for-byte and accept its extra EOF blank line at line 115 as a documented formatting exception. Added the complete prompt and this response to `notes.md`.
+
+Verified the plan hash remains unchanged. All other staged files passed whitespace validation; the plan check reports only the documented EOF blank line. Exactly the five requested files are staged, and no caches, unrelated or sensitive files are included. Committed with `feat: implement and validate stalled-package eligibility evaluator`; the commit hash and final working-tree status are in the execution report accompanying this response.
+
+No Git validation was disabled, source/tests were not modified, nothing was pushed, and Deliverable 5 was not started.
+````
+
+### Decision
+
+The user explicitly accepted the extra blank line at EOF (line 115) in `ai-drafts/4-bolt-plan-first-draft.md` as a formatting exception to preserve the original AI-generated evidence. The file is left byte-for-byte unchanged; SHA-256 recorded before finalization is `4045EC7CD7956ECF6795C3D4B3CE54A88E684183DB324333175FA38BB5D0135D`.
