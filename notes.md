@@ -1290,3 +1290,877 @@ Appended the complete prompt and this response to `notes.md`. Verified the origi
 
 No Git checks were disabled or configuration changed. No unrelated files were modified, nothing was pushed, and Deliverable 3 was not started.
 ````
+
+## Deliverable 3 – AI First Draft
+
+Date: 19 December 2026
+
+### Complete prompt
+
+````text
+Start Deliverable 3: Design Document for my Amazon Intern Class of 2027 SDLC and AIDLC assignment.
+
+## Context
+
+Read the approved project documents:
+
+- `docs/1-prfaq.md`
+- `docs/2-mob-elaboration.md`
+- Relevant engineering decisions in `notes.md`
+
+Project: Proactive Stalled-Package Alert.
+
+The customer cannot determine whether a package is delayed or lost when tracking stops updating. The proposed feature identifies packages with at least 48 hours without a new tracking scan, subject to eligibility exclusions.
+
+## 1. Problem statement
+
+Explain the customer problem and the engineering challenge of detecting an absence of tracking events.
+
+Keep the problem consistent with the approved PR/FAQ.
+
+## 2. Goals and non-goals
+
+Define concise goals and non-goals.
+
+Distinguish the envisioned product architecture from the limited assignment prototype.
+
+The prototype only evaluates synthetic tracking events through a pure Python eligibility function.
+
+Exclude real Amazon data, live integrations, actual notifications, ML prediction and production infrastructure.
+
+## 3. Requirements
+
+Summarize the functional and non-functional requirements from the approved Mob Elaboration document.
+
+Preserve all approved decisions, including:
+
+- Inclusive configurable 48-hour threshold.
+- UTC-aware timestamp validation.
+- Single-pass O(n) processing.
+- Delivered and already-late exclusions.
+- Episode-based duplicate suppression.
+- Explicit decision reason codes.
+- Deterministic behavior.
+- Caller-supplied prior-alert state.
+- No external service dependencies.
+
+Do not reopen approved requirements without explicitly identifying a problem requiring human review.
+
+## 4. Compare two genuine design alternatives
+
+### Option A: Scheduled polling
+
+Consider periodically evaluating eligible packages against their latest tracking scan and current package state.
+
+Explain:
+
+- How the absence of a scan is detected.
+- Detection latency relative to the polling interval.
+- Processing overhead.
+- Duplicate prevention.
+- Handling delayed tracking feeds.
+- Implementation and operational complexity.
+
+### Option B: Event-driven processing with delayed evaluation
+
+Consider consuming tracking events, updating package state and scheduling a future eligibility check after the configured threshold.
+
+Explain:
+
+- Why reacting only to incoming events cannot detect their absence.
+- How delayed checks or timers trigger evaluation.
+- How newer tracking events invalidate outdated scheduled checks.
+- Duplicate event and retry handling.
+- Persistence and idempotency requirements.
+- Operational and implementation complexity.
+
+Do not assume an event-driven architecture is automatically superior.
+
+Compare both options using a concise trade-off table covering latency, complexity, processing cost, failure handling, scalability, testability and suitability for this assignment.
+
+Any example numbers must be explicitly labeled illustrative assumptions.
+
+## 5. Proposed design
+
+Recommend one architecture based on the project's requirements and limited prototype scope.
+
+Explain:
+
+- Why the option was selected.
+- Why the alternative was not selected.
+- What disadvantages the recommended approach introduces.
+- Under what future conditions the alternative may become preferable.
+
+Treat this recommendation as an AI proposal requiring human review, not an approved decision.
+
+Clearly explain how the pure eligibility function could be reused in either architecture without changing its core business rules.
+
+## 6. Architecture and data flow
+
+Include a simple Mermaid or ASCII architecture diagram.
+
+Make the boundary between the conceptual production architecture and the implemented prototype explicit.
+
+Describe:
+
+- Synthetic tracking event input.
+- Package state.
+- Evaluation time and threshold.
+- Timestamp validation and latest-scan calculation.
+- Eligibility and episode checks.
+- Decision and reason output.
+
+Document the proposed function input/output contract in a concise form.
+
+Do not write implementation code.
+
+## 7. Reliability and failure scenarios
+
+Consider:
+
+- Delayed or incomplete tracking feeds.
+- Duplicate or out-of-order events.
+- Invalid timestamps.
+- Stale scheduled evaluations.
+- Missing or inconsistent prior-alert state.
+- False alert eligibility.
+
+Clearly distinguish what the prototype handles from future safeguards such as feed-health checks, durable idempotency and monitoring.
+
+Do not claim that any production safeguards have already been implemented.
+
+## 8. Human review
+
+Identify approximately 3–5 meaningful architectural decisions requiring my review.
+
+Highlight any assumptions, weaknesses or trade-offs in your recommended design.
+
+Do not fabricate human approvals or validation results.
+
+## 9. Document and file requirements
+
+- Target a concise 2–3 page design document.
+- Use professional Markdown and a simple architecture diagram.
+- Save the original AI-generated design draft as `ai-drafts/3-design-first-draft.md`.
+- Preserve all previously approved documents and AI drafts.
+- Append the complete prompt and complete AI response to `notes.md`.
+- Label the interaction as Deliverable 3 – AI First Draft.
+- Do not create the final design document yet.
+
+## 10. Validation and execution report
+
+Report:
+
+- Files created or modified.
+- Word count.
+- Design alternatives considered.
+- Proposed architecture and its main trade-off.
+- Unresolved human review decisions.
+- Consistency with the approved Mob Elaboration requirements.
+- Confirmation that the complete prompt and response were logged.
+
+Do not claim page count has been verified unless rendered.
+
+Do not implement code, commit, push or proceed to Deliverable 4.
+
+Stop and wait for my human review.
+````
+
+### Complete original AI response
+
+````text
+Created `ai-drafts/3-design-first-draft.md` as the original AI first draft for human review. The complete draft follows unchanged:
+
+# Proactive Stalled-Package Alert — Design Document (AI First Draft)
+
+**Status:** AI proposal for human review. This is a conceptual design; it does not describe confirmed Amazon internal systems. The assignment prototype is limited to a pure Python eligibility function over synthetic events.
+
+## Problem statement
+
+When tracking has no recent scan, an online shopper cannot tell whether the package is delayed or lost. The engineering challenge is detecting *absence*: no new event arrives to announce that the threshold has elapsed. A missing scan is evidence that tracking has not updated; it does not prove the package stopped moving or is lost. The proposed rule evaluates packages with at least 48 elapsed hours since their latest valid scan, excluding packages marked delivered or already late, and suppresses a previously alerted episode.
+
+## Goals and non-goals
+
+**Goals:** Produce a deterministic, explainable eligibility result; apply the inclusive configurable 48-hour default using UTC elapsed time; prevent repeat eligibility for the same episode using supplied state; and make the business rule reusable by different orchestration designs.
+
+**Assignment prototype:** Evaluate synthetic tracking events through a pure Python function, validate inputs, find the latest timestamp in one pass, apply package/episode checks, and return a decision reason. No network or external service is required.
+
+**Conceptual product architecture:** Consider how a future system might identify eligible packages and then communicate a status. This is a design proposal only.
+
+**Non-goals:** Real Amazon or carrier data, live integrations, actual notifications, delivery estimates, ML prediction, production infrastructure, feed monitoring, and durable storage are not implemented here.
+
+## Requirements
+
+The function accepts package ID, tracking events, timezone-aware evaluation time, finite positive threshold (default 48 hours), boolean delivered/already-late flags, and optional prior-alert state containing package ID and episode scan timestamp. It validates in this order: evaluation time, threshold, package state, prior-alert state, then event timestamps. It rejects malformed, future-dated, and timezone-naive timestamps; normalizes valid scan and alert timestamps to UTC; and does not mutate inputs.
+
+It finds the maximum event timestamp in O(n), without sorting or event IDs. No events yields `NO_VALID_SCAN`. A gap below threshold yields `BELOW_THRESHOLD`; at the inclusive boundary or above it may yield `ELIGIBLE`. A scan at evaluation time is valid with age zero and is below any positive threshold. Delivered and already-late packages yield `DELIVERED` and `ALREADY_LATE`. Equal latest-scan and last-alerted timestamps mean the same episode (`ALREADY_ALERTED`); a newer scan begins a new episode. If the alert timestamp is newer than the latest scan, return `INCONSISTENT_ALERT_STATE`. Identical inputs yield identical results; caller supplies prior-alert state, so the function has no hidden state or external dependency.
+
+Reason codes: `NO_VALID_SCAN`, `INVALID_EVALUATION_TIME`, `INVALID_THRESHOLD`, `INVALID_PACKAGE_STATE`, `INVALID_ALERT_STATE`, `INVALID_SCAN_TIMESTAMP`, `INCONSISTENT_ALERT_STATE`, `DELIVERED`, `ALREADY_LATE`, `ALREADY_ALERTED`, `BELOW_THRESHOLD`, `ELIGIBLE`.
+
+## Design alternatives
+
+**Option A — Scheduled polling.** A scheduler periodically selects packages still in transit and evaluates each against its latest known scan and package state. Silence is detected by comparing the scan timestamp with evaluation time. Detection latency is bounded by the poll interval plus processing delay; for example, an hourly poll could add up to roughly one hour after the threshold, an illustrative assumption only. Repeatedly checking unchanged packages creates processing work. Duplicate prevention uses prior-alert episode state and idempotent writes. Delayed feeds can make an old scan look stale, so polling alone cannot establish feed health. A simple scheduler and batch path are relatively easy to reason about, but selection, state storage, retries, and growing batches add operational work.
+
+**Option B — Event-driven processing with delayed evaluation.** Each tracking event updates package state and schedules a check for the latest scan time plus the threshold. Merely reacting when events arrive cannot detect their absence; a durable timer or delayed queue must wake the evaluator even if no event arrives. A newer scan invalidates an older pending check using a version or scan timestamp; when the timer fires, the evaluator compares its scheduled version with current state. Duplicate events and retries require idempotent state updates and scheduling. This can avoid repeatedly scanning unchanged packages and may support larger event volumes, but introduces timer persistence, cancellation/versioning, retries, and recovery complexity. Delayed or missing input feeds remain a risk.
+
+| Criterion | Scheduled polling | Event-driven with delayed check |
+|---|---|---|
+| Latency | Up to poll interval plus processing (interval illustrative). | Near threshold plus timer/queue delay (not guaranteed). |
+| Complexity | Simple trigger; repeated selection and batch operations. | More moving parts: durable timers, versions, retries. |
+| Processing cost | Rechecks unchanged eligible population each cycle. | Work mainly on events and due timers; queue/state overhead. |
+| Failure handling | Retry batch; avoid losing progress; stale state can recur next poll. | Recover timer backlog; idempotently process redelivery and retries. |
+| Scalability | Batch cost grows with selected population. | Can partition event and timer work; greater operational burden. |
+| Testability | Easy to test fixed evaluation time and package snapshots. | Function is testable; timer races and recovery need integration tests. |
+| Assignment fit | Best conceptual match to bounded, synthetic evaluator. | Excess infrastructure for this assignment prototype. |
+
+## Proposed design (AI recommendation; human review required)
+
+Use scheduled polling as the conceptual orchestration for a first bounded experiment, while implementing only the eligibility function in this assignment. It closely matches the rule “latest scan versus current time,” is straightforward to test with fixed evaluation times, and avoids choosing timer/persistence semantics before there is a validated need. It is not a claim about Amazon architecture or a production-ready design.
+
+The trade-off is repeated work and poll-interval detection delay; a delayed feed may still create false eligibility. In a future system with a very large active population, stricter latency needs, and reliable event delivery plus durable timer operations, event-driven delayed evaluation may become preferable. The eligibility function remains reusable in either design: both orchestrators provide the same validated inputs and consume the same eligibility/reason output. Business rules do not depend on the trigger mechanism.
+
+## Architecture and data flow
+
+```mermaid
+flowchart LR
+  subgraph Conceptual[Conceptual production option — scheduled polling]
+    S[Scheduler] --> P[Select in-transit package state]
+    P --> E[Load latest known scan and prior-alert state]
+    E --> F[Shared eligibility function]
+    F --> D[Decision and reason]
+    D -->|future eligible path| N[Notification adapter — not in prototype]
+  end
+  subgraph Assignment[Implemented assignment boundary]
+    X[Synthetic events and package flags] --> I[Eligibility function]
+    T[Fixed evaluation time and threshold] --> I
+    A[Optional caller-supplied prior-alert state] --> I
+    I --> O[Eligibility boolean and reason code]
+  end
+```
+
+The conceptual scheduler, package selection, persisted state, and notification adapter are not built. The implemented boundary receives synthetic inputs only and returns a decision. It does not schedule work, read a feed, store alerts, or send a message.
+
+**Function contract (conceptual):** Input = package ID; event timestamps; evaluation time; threshold; delivered/already-late flags; optional prior-alert package ID and episode scan time. Output = eligible/ineligible plus one documented reason code. Validate in the approved order; normalize timestamps to UTC; compute the maximum scan in one pass; apply exclusions and episode rules. The function is pure and has no network, persistence, or hidden mutable state.
+
+## Reliability and failure scenarios
+
+| Scenario | Prototype behavior | Future safeguard (not implemented) |
+|---|---|---|
+| Delayed/incomplete feed | May mark an old latest scan eligible; output only means no scan was recorded. | Feed freshness/completeness checks and operational monitoring. |
+| Duplicate/out-of-order events | Single-pass maximum makes order/duplicate timestamps immaterial to latest scan. | Idempotent ingestion and event-quality monitoring. |
+| Invalid timestamps | Reject with `INVALID_SCAN_TIMESTAMP`; other invalid inputs use their explicit codes. | Quarantine bad records and monitor source quality. |
+| Stale scheduled evaluation | Not applicable: prototype has no scheduler. Function evaluates the supplied snapshot; newer scan changes episode comparison. | Re-read current state or compare schedule version before acting. |
+| Missing/inconsistent prior-alert state | Validate package ownership; reject invalid state or return `INCONSISTENT_ALERT_STATE` when alert time is newer than scan. | Durable, package-scoped idempotency state with reconciliation. |
+| False eligibility | Synthetic cases cover threshold and exclusions, but cannot model feed health. | Shadow evaluation, measure false-alert rates, tune threshold before launch. |
+
+## Human review — proposed decisions
+
+1. Is scheduled polling acceptable as the conceptual first architecture, given its repeated work and interval-based detection delay?
+2. What future population size or latency need would justify evaluating delayed event-driven checks?
+3. Before any production design, what source-of-truth and freshness signal should establish that tracking input is sufficiently complete?
+4. Should the conceptual eligible path lead to a notification adapter, given customer-channel and duplicate-delivery requirements remain out of scope here?
+
+These are AI-proposed design choices, not approvals or validated operational requirements. Page count has not been verified by rendering.
+
+Execution report:
+- Files created: `ai-drafts/3-design-first-draft.md`.
+- Files modified: `notes.md` (interaction log).
+- Word count: 1441.
+- Design alternatives considered: scheduled polling and event-driven processing with delayed evaluation.
+- Proposed architecture: scheduled polling as a conceptual first bounded experiment. Main trade-off: it is easier to reason about and test but adds polling delay and repeated processing; event-driven delayed checks may suit larger workloads or tighter latency only if durable scheduling and feed reliability are available.
+- Human review decisions: 4, listed in the draft.
+- Consistency: preserves the Mob Elaboration’s 48-hour inclusive threshold, UTC validation order, single-pass O(n) latest-scan calculation, package exclusions, episode suppression, reason codes, determinism, caller-supplied alert state, and no external services.
+- The complete prompt and complete response are appended to `notes.md` under Deliverable 3 – AI First Draft.
+- Page count has not been verified by rendering. No implementation, final design document, commit, push, or Deliverable 4 work was performed. Stopped for human review.
+````
+
+## Deliverable 3 – AI Revision
+
+Date: 19 December 2026
+
+### Previous-file hashes recorded before editing
+
+- Approved PR/FAQ (`docs/1-prfaq.md`): `F142E1343AA6F3F876A6BC3E755B1482F4B6ACC2322F4B90F997819189098EFC`
+- Approved Mob Elaboration (`docs/2-mob-elaboration.md`): `372149AE7BCA9EB90B9E1C6F10947231F897BAA4B972A72B4DFE580CA271B71C`
+- Original Mob Elaboration AI draft (`ai-drafts/2-mob-elaboration-first-draft.md`): `EEA551D4D495E994A81D1379FDDF2D354C352F9AFB3AD4EB1A3609274A288015`
+- Original PR/FAQ draft (`pr-faq-draft.md`): `1949C701900007FC0256CA4836748F7D0CE67EA0C3B1888ED6ABE73919C1159A`
+- Original Design AI draft (`ai-drafts/3-design-first-draft.md`): `5756A94E66502C0015224F3CEB6F804E97072517B3A993AF0AD9BADF841B784F`
+
+### Complete prompt (verbatim)
+
+````text
+Revise Deliverable 3: Design Document for the Proactive Stalled-Package Alert project using my approved architectural decisions.
+
+Read:
+
+- `docs/1-prfaq.md`
+- `docs/2-mob-elaboration.md`
+- `ai-drafts/3-design-first-draft.md`
+- Relevant entries in `notes.md`
+
+Preserve the original AI-generated design draft unchanged.
+
+## 1. Human-approved architectural decisions
+
+I reviewed both architectural alternatives and accepted the following recommendations:
+
+- Select scheduled polling as the conceptual first architecture because it offers simpler orchestration, easier debugging and fewer operational dependencies.
+- Accept its disadvantages: repeated package evaluations and detection delay introduced by the polling interval.
+- Reconsider event-driven delayed evaluation when measured polling overhead or latency requirements justify the additional complexity.
+- Do not invent production package-volume thresholds or Amazon-specific workload statistics.
+- Include a conceptual feed-health safeguard that suppresses alerts when tracking-feed freshness or completeness cannot be established.
+- Separate eligibility evaluation from actual notification delivery.
+- Treat durable, atomic episode-level idempotency as a future production requirement to handle retries and concurrent evaluations.
+
+Document these decisions and their trade-offs as AI-proposed recommendations reviewed and accepted by me.
+
+## 2. Quantitative trade-off comparison
+
+Strengthen the comparison using an explicitly hypothetical example:
+
+- Active packages: 10,000.
+- Hourly polling: 24 evaluations per package per day, or 240,000 total evaluations per day.
+- Polling every 15 minutes: 96 evaluations per package per day, or 960,000 total evaluations per day.
+- Hourly polling may add up to approximately 60 minutes of scheduling delay after the eligibility threshold.
+- Fifteen-minute polling reduces this scheduling delay to approximately 15 minutes but increases evaluation volume fourfold.
+
+These calculations assume a constant active population, full-population polling and successful regular execution. Exclude processing delay, outages and retries from the illustrative scheduling-delay calculation.
+
+Clearly label all numbers as hypothetical, not Amazon operational metrics or measured benchmark results.
+
+For event-driven processing, explain that workload depends on incoming events, scheduled checks, stale checks and retries. Do not claim a specific cost reduction without evidence.
+
+## 3. Architecture comparison
+
+Retain two genuine alternatives:
+
+A. Scheduled polling.
+B. Event-driven processing with durable delayed checks.
+
+Compare them against:
+
+- Detection latency.
+- Processing overhead.
+- Operational complexity.
+- Failure recovery.
+- Scalability.
+- Testability.
+- Duplicate alert prevention.
+
+Explain why incoming events alone cannot detect prolonged event silence.
+
+Do not portray event-driven processing as inherently superior or inferior. Explain when each option becomes appropriate.
+
+## 4. Architecture diagram
+
+Improve the existing Mermaid diagram.
+
+Clearly separate:
+
+### Conceptual scheduled-polling architecture
+
+Scheduler → current package state → conceptual feed-health gate → shared eligibility evaluator → decision → future atomic episode claim and notification adapter.
+
+Show that the feed-health gate can suppress eligibility processing when the feed is unhealthy or its status is unknown.
+
+Clearly label all conceptual production components as not implemented in this assignment.
+
+### Planned prototype boundary
+
+Synthetic events + package state + evaluation time + configurable threshold + optional prior-alert state → pure Python eligibility evaluator → eligibility decision and reason code.
+
+Replace incorrect wording such as "Implemented assignment boundary" with "Planned prototype boundary."
+
+## 5. Reliability corrections
+
+Explain the following failure scenarios and mitigations:
+
+- Delayed tracking feeds can create false eligibility even when packages are moving.
+- Missing or stale caller-supplied prior-alert state can permit repeated eligibility decisions.
+- Two concurrent evaluations may both return eligible if given identical previously unalerted state.
+- The pure eligibility function alone cannot provide production-level exactly-once notification delivery.
+- A future system should use an atomic idempotency mechanism scoped to package ID and stalled episode.
+- Future scheduled evaluations should re-read current state before taking action.
+- Delayed event-driven checks must verify that their scheduled episode still matches the latest scan.
+
+Do not claim any future safeguards have been implemented or tested.
+
+## 6. Preserve approved requirements
+
+Maintain all approved Mob Elaboration decisions, including:
+
+- Default inclusive 48-hour threshold.
+- UTC-aware timestamp validation.
+- Deterministic validation order.
+- Single-pass O(n) latest-scan calculation.
+- Delivered and already-late exclusions.
+- Episode-based suppression.
+- Inconsistent prior-alert state rejection.
+- Explicit decision reason codes.
+- No hidden mutable state.
+- No external dependencies.
+- No input mutation.
+
+Ensure the function contract is consistent with `docs/2-mob-elaboration.md`.
+
+## 7. Final document structure
+
+Include:
+
+1. Problem statement.
+2. Goals and non-goals.
+3. Requirements.
+4. Two architectural alternatives.
+5. Quantitative trade-off comparison.
+6. Chosen design and justification.
+7. Architecture diagram and data flow.
+8. Function input/output contract.
+9. Risks and mitigations.
+10. Human-reviewed design decisions and limitations.
+
+Target approximately 900–1,100 words, excluding the diagram where appropriate.
+
+The final document must fit within 2–3 readable pages.
+
+Use concise, natural and professional language. Avoid repeating requirements unnecessarily.
+
+Save the revised document as:
+
+`docs/3-design.md`
+
+## 8. AI interaction and decision logging
+
+Append a new Deliverable 3 revision entry to `notes.md` containing:
+
+- Current date.
+- Complete prompt, verbatim.
+- Complete revised AI response, verbatim.
+- Original AI recommendations.
+- Human-reviewed architectural decisions.
+- Reasoning and rejected alternatives.
+- Quantitative assumptions and calculations.
+- Changes made and why.
+- Validation actually performed.
+- Remaining limitations.
+
+Do not invent independently originated human decisions, implementation progress or production results.
+
+## 9. File preservation and validation
+
+Record and verify the hashes of all previous approved documents and original AI drafts.
+
+Modify only:
+
+- `docs/3-design.md`
+- `notes.md`
+
+Verify that:
+
+- Both alternatives remain technically viable.
+- The chosen design includes clear disadvantages.
+- All illustrative calculations are correct.
+- Approved requirements remain consistent.
+- The planned prototype boundary is explicit.
+- Original AI drafts remain unchanged.
+- Previous approved documents remain unchanged.
+- Existing notes are preserved.
+- The complete prompt and response are recorded.
+- No unrelated files were modified.
+
+Do not claim that the Mermaid diagram or page count has been verified unless actually rendered.
+
+## 10. Execution report
+
+Report:
+
+- Files created or modified.
+- Previous and revised word counts.
+- Chosen architecture.
+- Summary of quantitative trade-offs.
+- Human-reviewed decisions.
+- Validation checklist.
+- Remaining limitations.
+
+Do not implement code, commit, push or begin Deliverable 4.
+
+Stop and wait for approval.
+````
+
+### Complete revised AI response (verbatim)
+
+````text
+Created `docs/3-design.md` as the revised design proposal for human review. It is 1,001 words excluding the Mermaid diagram (1,084 including it); page count and Mermaid rendering are unverified. The complete document follows:
+
+# Proactive Stalled-Package Alert — Design Document
+
+**Status:** Revised AI proposal using the user’s reviewed decisions. Conceptual architecture only; no production implementation is claimed.
+
+## 1. Problem statement
+
+When tracking stops updating, shoppers cannot tell whether a package is delayed or lost. The engineering challenge is detecting absence: nothing arrives to announce that the configured time elapsed. A missing scan means tracking is quiet, not that the package stopped moving or is lost. Eligibility uses at least 48 elapsed hours since the latest valid scan, subject to package and episode exclusions.
+
+## 2. Goals and non-goals
+
+**Goals:** Deterministic, explainable eligibility; inclusive configurable 48-hour UTC rule; episode suppression; reusable business rules.
+
+**Planned prototype:** Pure Python function over synthetic events and supplied package/alert state. It validates inputs, finds the latest scan in one pass, and returns eligibility with a reason.
+
+**Conceptual architecture:** A feed-health gate and scheduler may surround the shared evaluator; these components are not implemented.
+
+**Non-goals:** Real Amazon/carrier data, live integrations, notifications, estimates, ML, production infrastructure, persistent timers, durable idempotency, or feed monitoring.
+
+## 3. Requirements and function contract
+
+Inputs: package ID; event timestamps; timezone-aware evaluation time; finite positive threshold (default 48 hours); boolean delivered/already-late flags; optional prior-alert package ID and episode time. Validate in order: evaluation time, threshold, package state, prior-alert state, then event timestamps. Normalize valid times to UTC. Reject malformed, future, or timezone-naive timestamps; never mutate inputs.
+
+Find maximum scan in one pass, O(n), without sorting or event IDs. No events yields `NO_VALID_SCAN`; below threshold, `BELOW_THRESHOLD`; at/above, possibly `ELIGIBLE`. Delivered/late return `DELIVERED`/`ALREADY_LATE`. Equal latest-scan and prior-alert times mean the same episode (`ALREADY_ALERTED`); newer scan starts another episode. A later prior-alert time returns `INCONSISTENT_ALERT_STATE`. Identical inputs yield identical outputs. Alert state is caller-supplied; the function has no hidden state or external dependencies.
+
+Reason codes: `NO_VALID_SCAN`, `INVALID_EVALUATION_TIME`, `INVALID_THRESHOLD`, `INVALID_PACKAGE_STATE`, `INVALID_ALERT_STATE`, `INVALID_SCAN_TIMESTAMP`, `INCONSISTENT_ALERT_STATE`, `DELIVERED`, `ALREADY_LATE`, `ALREADY_ALERTED`, `BELOW_THRESHOLD`, `ELIGIBLE`.
+
+## 4. Alternatives
+
+**A. Scheduled polling.** At each interval, compare current time with latest scans for in-transit packages, detecting silence without an event. Episode state suppresses repeat eligibility; delayed feeds can still make a scan appear stale. Polling is easy to understand and test, but repeats unchanged work and adds interval delay. Future retries must re-read current state before action.
+
+**B. Event-driven with durable delayed checks.** Each tracking event updates state and schedules a durable check for latest scan plus threshold. Incoming events alone cannot detect silence. A newer scan invalidates an old check by changing episode time/version; the timer verifies it before acting. Duplicate events and retries require idempotent updates. This avoids full-population polling but adds timer persistence, versioning/cancellation and backlog recovery.
+
+## 5. Quantitative trade-off (hypothetical only)
+
+Assume 10,000 active packages, full-population polling, constant population and successful regular runs. Hourly polling: 24 evaluations/package/day, so 10,000 × 24 = **240,000/day**. Every 15 minutes: 96/package/day, so 10,000 × 96 = **960,000/day**, four times as many. Scheduling delay after threshold is up to about 60 minutes hourly or 15 minutes at 15-minute intervals. This excludes processing delay, outages and retries. These are illustrative calculations, not Amazon metrics or benchmarks. Event-driven workload depends on incoming events, due/stale checks and retries; no cost reduction is claimed without evidence.
+
+| Criterion | Scheduled polling | Event-driven delayed checks |
+|---|---|---|
+| Latency / overhead | Interval delay; repeats selection/evaluation. | Timer delay; event, timer, stale-check and retry work. |
+| Complexity / recovery | Simpler trigger; batch retries and state re-read. | Durable timers, version checks, idempotent retries and backlog recovery. |
+| Scalability / testability | Batch grows with active population; snapshots are easy to test. | Partitionable event/timer work; races and recovery need integration tests. |
+| Duplicate prevention | Caller state for eligibility; future atomic claim before delivery. | Idempotent event updates, episode-checked timers and atomic claim. |
+
+## 6. Chosen design and rationale
+
+**AI recommendation, reviewed and accepted by the user:** Use polling conceptually first for simpler orchestration, debugging and fewer operational dependencies. Accepted costs are repeated evaluations and interval delay. No production volume thresholds or Amazon workload statistics are assumed. Reconsider delayed event checks if measured polling overhead or latency needs justify timer complexity.
+
+A conceptual feed-health gate suppresses eligibility processing when feed freshness/completeness is unhealthy or unknown. After eligibility, a future atomic episode claim separates evaluation from a notification adapter. Neither safeguard is in the prototype. Both architectures reuse the same pure evaluator; the trigger does not change business rules.
+
+## 7. Architecture and data flow
+
+```mermaid
+flowchart LR
+  subgraph Future[Conceptual scheduled polling — not implemented]
+    S[Scheduler] --> P[Current package state]
+    P --> H{Feed health acceptable?}
+    H -->|No or unknown: suppress| X[Hold; skip eligibility]
+    H -->|Yes| E[Shared eligibility evaluator]
+    E --> D[Decision and reason]
+    D --> C[Future atomic episode claim]
+    C --> N[Future notification adapter]
+  end
+  subgraph Prototype[Planned prototype boundary]
+    I[Synthetic events and package state] --> F[Pure Python evaluator]
+    T[Evaluation time and threshold] --> F
+    A[Optional prior-alert state] --> F
+    F --> O[Eligibility decision and reason code]
+  end
+```
+
+Future scheduler supplies current state/time; the health gate holds work if feed status is unknown. The planned prototype receives synthetic events, flags, time, threshold and optional prior-alert state, then returns decision/reason. It has no scheduler, gate, persistence, atomic claim, notification, network or external service.
+
+## 8. Reliability risks and mitigations
+
+- **Delayed/incomplete feeds:** A moving package may appear eligible. The function only reports that no scan was supplied. A conceptual health gate suppresses processing if freshness is unhealthy/unknown; production needs validated freshness signals and monitoring.
+- **Missing/stale prior-alert state:** Repeated evaluations may qualify. The function cannot repair stale caller state. Future production needs durable, package-scoped idempotency keyed by stalled episode.
+- **Concurrent evaluations:** Two calls with identical unalerted state can both return `ELIGIBLE`. The pure function cannot provide exactly-once notification delivery. A future atomic claim should allow at most one episode claim; channel retries also need idempotency support.
+- **Stale work:** Future polling re-reads current state before action. Delayed checks verify their scheduled episode still matches the latest scan. No scheduled work exists in the prototype.
+- **Bad/reordered events:** Invalid times are rejected; single-pass maximum makes order and duplicate timestamps immaterial to latest scan. Synthetic cases cannot establish live feed quality or false-alert rates.
+
+## 9. Human-reviewed decisions and limitations
+
+The user reviewed and accepted polling and its latency/repeated-work costs, reconsideration criteria, feed-health gate, separation from delivery, and future atomic episode idempotency. Event-driven remains viable if measured scale/latency justifies reliable timers. Neither architecture is implemented; only the synthetic evaluator is planned. Threshold and safeguards remain unvalidated. Page count and Mermaid rendering have not been verified.
+
+Execution report:
+- Files created: `docs/3-design.md`.
+- Files modified: `notes.md` (interaction log).
+- Previous AI draft: 1,441 words; revised draft: 1,001 words excluding diagram (1,084 including diagram).
+- Alternatives: scheduled polling and event-driven processing with durable delayed checks.
+- Proposed architecture: scheduled polling as a conceptual initial design, accepted by the user after review. Illustrative 10,000-package full-population math: hourly = 240,000 evaluations/day and up to about 60 minutes scheduling delay; 15-minute = 960,000/day (4×) and up to about 15 minutes. No Amazon workload metrics are asserted.
+- Human-reviewed decisions included: polling simplicity despite repeated work/delay; reconsider event-driven if measured overhead/latency supports its complexity; feed-health suppression; separate eligibility from delivery; future atomic package-and-episode idempotency.
+- Consistency: retains the approved threshold, UTC validation order, O(n) maximum scan, exclusions, episode logic, reason codes, deterministic/pure behavior, caller-supplied prior state, and no external dependencies.
+- Validation performed: compared hashes for approved documents and original AI drafts; checked that the prompt and full revised document are logged, and reviewed requested calculation values and decision coverage. Worktree status checked; no unrelated paths changed. No rendering or implementation tests performed.
+- Limitations: synthetic inputs do not establish feed quality, operational costs, false-alert rates, or production performance. Page count and Mermaid rendering are unverified. No code, commit, push, or Deliverable 4 work was done. Waiting for human review.
+````
+
+### Decision provenance, reasoning, and revision record
+
+The original AI draft recommended scheduled polling as a simple conceptual first choice and described event-driven delayed evaluation as a possible fit for larger workloads or tighter latency. The user explicitly reviewed and accepted that recommendation and its trade-offs; these were not independently originated or validated by AI. The user also approved adding a conceptual feed-health gate that suppresses processing when health is unknown/unhealthy, separating eligibility from delivery, and requiring future atomic idempotency scoped to package and episode.
+
+Rejected alternatives: no alternative was rejected as inherently inferior. Event-driven processing remains viable if polling overhead or latency needs justify its timers, persistence and recovery complexity. No production volume threshold is invented.
+
+Quantitative assumptions are explicitly hypothetical: constant 10,000-package active population, full-population polling and successful regular runs. 10,000 × 24 = 240,000 daily evaluations hourly; 10,000 × 96 = 960,000 at 15-minute intervals (fourfold). The interval-only maximum scheduling delay is about 60 versus 15 minutes. Processing delay, outages and retries are excluded; no actual system benchmark or event-driven cost claim is made.
+
+Changes from the first draft: incorporated all reviewed decisions and the hypothetical comparison; clarified that events alone cannot detect silence; corrected the boundary to “Planned prototype”; added feed-health suppression, concurrent-evaluation limits, atomic episode claim, state re-read and stale-timer checks; separated planned pure evaluator from conceptual orchestration; and tightened repetition to the requested length. The prior notes are retained and this entry is appended.
+
+Validation performed: initial and post-edit hashes checked; prompt and full revised response logged; calculations checked arithmetically; requirement alignment reviewed against the approved Mob Elaboration. `git status --short` showed only the pre-existing modified `notes.md`, pre-existing untracked first design draft, and the new `docs/3-design.md`. No other paths were changed. No implementation tests or rendering were performed. Remaining limitations: page count/Mermaid rendering are unverified; the architecture, feed-health policy, idempotency mechanism, workload assumptions and threshold have not been production-validated.
+
+## Deliverable 3 – Targeted Design Correction
+
+Date: 19 December 2026
+
+### Complete prompt (verbatim)
+
+````text
+Perform the final targeted correction to `docs/3-design.md`.
+
+
+
+The design content is approved except for the following technical corrections.
+
+
+
+### 1. Correct the architecture diagram
+
+Replace the existing Mermaid lines:
+```css
+D --> C[Future atomic episode claim]
+C --> N[Future notification adapter]
+```
+
+With:
+```lua
+D --> Q{Eligible?}
+Q -->|No| Z[Stop]
+Q -->|Yes| R{Current state and episode still valid?}
+R -->|No| Z
+R -->|Yes| C{Atomic episode claim succeeds?}
+C -->|No| Z
+C -->|Yes| N[Future notification adapter]
+```
+
+Clarify that the atomic claim must be conditional on the current package episode and state. Only a successful claim can proceed to the notification adapter.
+
+
+
+A successful claim alone does not guarantee exactly-once notification delivery. Future production safeguards must include durable delivery state, retry handling and reconciliation.
+
+
+
+### 2. Correct the reliability wording
+
+Replace:
+
+
+
+"The function only reports that no scan was supplied."
+
+
+
+With:
+
+
+
+"The function reports the absence of a recent scan in the supplied tracking history."
+
+
+
+### 3. Preserve approved content
+
+- Retain the scheduled polling architecture and event-driven alternative.
+- Preserve all quantitative comparisons and approved engineering requirements.
+- Maintain the planned prototype boundary.
+- Do not introduce implementation code or additional features.
+
+
+
+### 4. Update files and logs
+
+Modify only:
+
+- `docs/3-design.md`
+- `notes.md`
+
+Append to `notes.md`:
+
+- Current date.
+- Complete prompt, verbatim.
+- Complete revised document, verbatim.
+- Human review corrections and their reasoning.
+- Validation results and remaining limitations.
+
+Preserve all existing notes, previous documents and original AI drafts.
+
+
+
+### 5. Validate
+
+- Reread the revised design file and confirm that both decision branches appear in the Mermaid diagram.
+- Verify that previous documents and original AI draft hashes remain unchanged.
+- Run `git diff --check`.
+- Report the revised word count.
+- Verify Mermaid rendering if available.
+- Do not claim page-count verification unless performed.
+
+Return a concise execution report.
+
+
+
+Do not commit, push, implement code or start Deliverable 4. Stop and wait for approval.
+````
+
+### Complete revised document and AI response (verbatim)
+
+````text
+Updated `docs/3-design.md` with the requested decision branches and reliability corrections. The complete revised document follows:
+
+# Proactive Stalled-Package Alert — Design Document
+
+**Status:** Revised AI proposal using the user’s reviewed decisions. Conceptual architecture only; no production implementation is claimed.
+
+## 1. Problem statement
+
+When tracking stops updating, shoppers cannot tell whether a package is delayed or lost. The engineering challenge is detecting absence: nothing arrives to announce that the configured time elapsed. A missing scan means tracking is quiet, not that the package stopped moving or is lost. Eligibility uses at least 48 elapsed hours since the latest valid scan, subject to package and episode exclusions.
+
+## 2. Goals and non-goals
+
+**Goals:** Deterministic, explainable eligibility; inclusive configurable 48-hour UTC rule; episode suppression; reusable business rules.
+
+**Planned prototype:** Pure Python function over synthetic events and supplied package/alert state. It validates inputs, finds the latest scan in one pass, and returns eligibility with a reason.
+
+**Conceptual architecture:** A feed-health gate and scheduler may surround the shared evaluator; these components are not implemented.
+
+**Non-goals:** Real Amazon/carrier data, live integrations, notifications, estimates, ML, production infrastructure, persistent timers, durable idempotency, or feed monitoring.
+
+## 3. Requirements and function contract
+
+Inputs: package ID; event timestamps; timezone-aware evaluation time; finite positive threshold (default 48 hours); boolean delivered/already-late flags; optional prior-alert package ID and episode time. Validate in order: evaluation time, threshold, package state, prior-alert state, then event timestamps. Normalize valid times to UTC. Reject malformed, future, or timezone-naive timestamps; never mutate inputs.
+
+Find maximum scan in one pass, O(n), without sorting or event IDs. No events yields `NO_VALID_SCAN`; below threshold, `BELOW_THRESHOLD`; at/above, possibly `ELIGIBLE`. Delivered/late return `DELIVERED`/`ALREADY_LATE`. Equal latest-scan and prior-alert times mean the same episode (`ALREADY_ALERTED`); newer scan starts another episode. A later prior-alert time returns `INCONSISTENT_ALERT_STATE`. Identical inputs yield identical outputs. Alert state is caller-supplied; the function has no hidden state or external dependencies.
+
+Reason codes: `NO_VALID_SCAN`, `INVALID_EVALUATION_TIME`, `INVALID_THRESHOLD`, `INVALID_PACKAGE_STATE`, `INVALID_ALERT_STATE`, `INVALID_SCAN_TIMESTAMP`, `INCONSISTENT_ALERT_STATE`, `DELIVERED`, `ALREADY_LATE`, `ALREADY_ALERTED`, `BELOW_THRESHOLD`, `ELIGIBLE`.
+
+## 4. Alternatives
+
+**A. Scheduled polling.** At each interval, compare current time with latest scans for in-transit packages, detecting silence without an event. Episode state suppresses repeat eligibility; delayed feeds can still make a scan appear stale. Polling is easy to understand and test, but repeats unchanged work and adds interval delay. Future retries must re-read current state before action.
+
+**B. Event-driven with durable delayed checks.** Each tracking event updates state and schedules a durable check for latest scan plus threshold. Incoming events alone cannot detect silence. A newer scan invalidates an old check by changing episode time/version; the timer verifies it before acting. Duplicate events and retries require idempotent updates. This avoids full-population polling but adds timer persistence, versioning/cancellation and backlog recovery.
+
+## 5. Quantitative trade-off (hypothetical only)
+
+Assume 10,000 active packages, full-population polling, constant population and successful regular runs. Hourly polling: 24 evaluations/package/day, so 10,000 × 24 = **240,000/day**. Every 15 minutes: 96/package/day, so 10,000 × 96 = **960,000/day**, four times as many. Scheduling delay after threshold is up to about 60 minutes hourly or 15 minutes at 15-minute intervals. This excludes processing delay, outages and retries. These are illustrative calculations, not Amazon metrics or benchmarks. Event-driven workload depends on incoming events, due/stale checks and retries; no cost reduction is claimed without evidence.
+
+| Criterion | Scheduled polling | Event-driven delayed checks |
+|---|---|---|
+| Latency / overhead | Interval delay; repeats selection/evaluation. | Timer delay; event, timer, stale-check and retry work. |
+| Complexity / recovery | Simpler trigger; batch retries and state re-read. | Durable timers, version checks, idempotent retries and backlog recovery. |
+| Scalability / testability | Batch grows with active population; snapshots are easy to test. | Partitionable event/timer work; races and recovery need integration tests. |
+| Duplicate prevention | Caller state for eligibility; future atomic claim before delivery. | Idempotent event updates, episode-checked timers and atomic claim. |
+
+## 6. Chosen design and rationale
+
+**AI recommendation, reviewed and accepted by the user:** Use polling conceptually first for simpler orchestration, debugging and fewer operational dependencies. Accepted costs are repeated evaluations and interval delay. No production volume thresholds or Amazon workload statistics are assumed. Reconsider delayed event checks if measured polling overhead or latency needs justify timer complexity.
+
+A conceptual feed-health gate suppresses eligibility processing when feed freshness/completeness is unhealthy or unknown. After an eligible decision, re-read package state and episode; the future atomic claim must be conditional on that current package state and episode. Only a successful claim proceeds to the notification adapter. A successful claim alone does not ensure exactly-once delivery: durable delivery state, retry handling and reconciliation are future safeguards. None are in the prototype. Both architectures reuse the same pure evaluator; the trigger does not change business rules.
+
+## 7. Architecture and data flow
+
+```mermaid
+flowchart LR
+  subgraph Future[Conceptual scheduled polling — not implemented]
+    S[Scheduler] --> P[Current package state]
+    P --> H{Feed health acceptable?}
+    H -->|No or unknown: suppress| X[Hold; skip eligibility]
+    H -->|Yes| E[Shared eligibility evaluator]
+    E --> D[Decision and reason]
+    D --> Q{Eligible?}
+    Q -->|No| Z[Stop]
+    Q -->|Yes| R{Current state and episode still valid?}
+    R -->|No| Z
+    R -->|Yes| C{Atomic episode claim succeeds?}
+    C -->|No| Z
+    C -->|Yes| N[Future notification adapter]
+  end
+  subgraph Prototype[Planned prototype boundary]
+    I[Synthetic events and package state] --> F[Pure Python evaluator]
+    T[Evaluation time and threshold] --> F
+    A[Optional prior-alert state] --> F
+    F --> O[Eligibility decision and reason code]
+  end
+```
+
+Future scheduler supplies current state/time; the health gate holds work if feed status is unknown. The planned prototype receives synthetic events, flags, time, threshold and optional prior-alert state, then returns decision/reason. It has no scheduler, gate, persistence, atomic claim, notification, network or external service.
+
+## 8. Reliability risks and mitigations
+
+- **Delayed/incomplete feeds:** A moving package may appear eligible. The function reports the absence of a recent scan in the supplied tracking history. A conceptual health gate suppresses processing if freshness is unhealthy/unknown; production needs validated freshness signals and monitoring.
+- **Missing/stale prior-alert state:** Repeated evaluations may qualify. The function cannot repair stale caller state. Future production needs durable, package-scoped idempotency keyed by stalled episode.
+- **Concurrent evaluations:** Two calls with identical unalerted state can both return `ELIGIBLE`. The pure function cannot provide exactly-once notification delivery. A future atomic claim must be conditional on current package state and episode and allow at most one claim; delivery also needs durable state, retry handling and reconciliation.
+- **Stale work:** Future polling re-reads current state before action. Delayed checks verify their scheduled episode still matches the latest scan. No scheduled work exists in the prototype.
+- **Bad/reordered events:** Invalid times are rejected; single-pass maximum makes order and duplicate timestamps immaterial to latest scan. Synthetic cases cannot establish live feed quality or false-alert rates.
+
+## 9. Human-reviewed decisions and limitations
+
+The user reviewed and accepted polling and its latency/repeated-work costs, reconsideration criteria, feed-health gate, separation from delivery, and future atomic episode idempotency. Event-driven remains viable if measured scale/latency justifies reliable timers. Neither architecture is implemented; only the synthetic evaluator is planned. Threshold and safeguards remain unvalidated. Page count and Mermaid rendering have not been verified.
+
+Execution report:
+- Modified files: `docs/3-design.md` and `notes.md`.
+- Revised word count: 1157.
+- Diagram: both Eligible? branches, current-state/episode validation, conditional atomic claim, stop branches, and notification path only after a successful claim are present. Claim requires current package state and episode.
+- Reliability: uses the requested supplied-history wording and clarifies that the claim alone cannot guarantee exactly-once delivery; durable delivery state, retries and reconciliation remain future safeguards.
+- Preserved content: polling and event-driven alternatives, quantitative example and approved engineering contract remain in place.
+- Validation: protected hashes match; required diagram/text assertions passed; `git diff --check` passed. `mmdc` was not available, so Mermaid rendering and page count were not verified.
+- Remaining limitations: design is conceptual; safeguards are not implemented or tested, and no production performance or exactly-once delivery is claimed.
+- No code, commit, push or Deliverable 4 work was done. Waiting for approval.
+````
+
+### Human review corrections and rationale
+
+- Replaced the conceptual production path after the decision node with explicit eligible/ineligible branches. The eligible branch now revalidates current package state and episode, then requires a conditional atomic episode claim; only claim success reaches the future notification adapter. Rejected or stale state and failed claims stop.
+- Clarified that a successful episode claim is not itself an exactly-once delivery guarantee. Durable delivery state, retry handling and reconciliation are future requirements. The pure function remains an eligibility evaluator only.
+- Replaced the delayed-feed sentence with the requested wording about absence of a recent scan in supplied tracking history, avoiding an implication that the package physically stopped.
+- Preserved both architectures, calculations and approved requirements. No new features or implementation code were added.
+
+### Validation and limitations
+
+Before editing, SHA-256 values were recorded for the approved PR/FAQ (`F142E1343AA6F3F876A6BC3E755B1482F4B6ACC2322F4B90F997819189098EFC`), approved Mob Elaboration (`372149AE7BCA9EB90B9E1C6F10947231F897BAA4B972A72B4DFE580CA271B71C`), original Mob Elaboration draft (`EEA551D4D495E994A81D1379FDDF2D354C352F9AFB3AD4EB1A3609274A288015`), original design draft (`5756A94E66502C0015224F3CEB6F804E97072517B3A993AF0AD9BADF841B784F`) and original PR/FAQ draft (`1949C701900007FC0256CA4836748F7D0CE67EA0C3B1888ED6ABE73919C1159A`); all remained unchanged. Confirmed required Mermaid lines and replacement sentence are present; `git diff --check` passed. `mmdc` was unavailable, so diagram rendering and page count were not verified. Future safeguards remain proposals, not implemented or tested.
+
+## Deliverable 3 – Final Human Approval and Commit
+
+Date: 19 December 2026
+
+### Final human approval and layout verification
+
+The user confirmed manual review of the final architecture diagram and that the design document fits the required 2–3 page layout. This records the user's validation; no rendering was performed by the assistant during this step.
+
+### Complete prompt (verbatim)
+
+````text
+Finalize and commit Deliverable 3: Design Document.
+
+I have manually reviewed the final architecture diagram and confirmed that the document fits within the required 2–3 page layout.
+
+1. Append the final human approval and manual layout validation to `notes.md`.
+2. Record the complete prompt and AI response in the interaction log.
+3. Verify that all original AI drafts and previously approved documents remain unchanged.
+4. Confirm the final design preserves the accepted architecture, quantitative trade-offs, reliability safeguards and planned prototype scope.
+5. Run `git status --short` and `git diff --check`.
+6. Check the files for credentials, personal information, confidential information and unintended changes.
+7. Stage only:
+   - `ai-drafts/3-design-first-draft.md`
+   - `docs/3-design.md`
+   - `notes.md`
+8. Run staged whitespace validation and inspect the staged file list.
+9. If an original AI draft contains harmless whitespace issues, report them without modifying the preserved draft. Do not disable validation.
+10. If all final-document checks pass, commit using:
+
+docs: finalize architecture design and trade-offs
+
+Report the commit hash, committed files, validation results and working tree status.
+
+Do not push, implement code or begin Deliverable 4. Stop if any unexpected validation issue occurs.
+````
+
+### Complete AI interaction response
+
+````text
+Finalized Deliverable 3 and created the requested commit. The human approval and manually confirmed 2–3 page layout are recorded in `notes.md`.
+
+Verified the protected original drafts and approved documents by SHA-256; confirmed the design retains scheduled polling, the event-driven alternative, hypothetical trade-offs, future reliability safeguards and the planned synthetic prototype boundary. `git diff --check` and staged validation passed for the final design and notes. The original AI draft remains byte-for-byte unchanged; its pre-existing trailing whitespace is reported as a harmless exception. Sensitive-data review found no credentials, secrets, personal identifiers or confidential data; the existing notes contain a historic automated co-author email attribution. Staged only the three requested files.
+
+Committed with `docs: finalize architecture design and trade-offs`. The commit hash is included in the execution report accompanying this response. No tests were run because implementation has not started. Nothing was pushed, and Deliverable 4 was not started.
+````
